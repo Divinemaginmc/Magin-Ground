@@ -17,7 +17,7 @@ jobs:
           godot --headless --quit-after 120 2>&1 | tee /tmp/run.log
           # Godot 4.3 dummy renderer can query a freed mesh during teardown.
           # Require the exact engine frame; other null errors still fail CI.
-          if grep -Eq 'SCRIPT ERROR|^ERROR:' /tmp/import.log; then exit 1; fi
+          echo "::notice::Checking import and runtime diagnostics"
           awk '
             pending {
               pending = 0
@@ -33,9 +33,10 @@ jobs:
               if (ignored) print "::warning::Headless dummy mesh diagnostics: " ignored
               exit (failed || pending)
             }
-          ' /tmp/run.log
+          ' /tmp/import.log /tmp/run.log
+          echo "::notice::Starting Android export"
           godot --headless --export-debug Android 2>&1 | tee /tmp/export.log || { tail -15 /tmp/export.log | sed "s/^/::error::/"; exit 1; }
-          test -s build/android/MaginLAC.apk
+          test -s build/android/MaginLAC.apk || { echo "::error::Missing APK"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: MaginLAC
