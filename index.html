@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0f12" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Magin Ground — a curated library of open-world games, sandboxes, and game projects." />
+    <title>Magin Ground — Game Library</title>
+    <link rel="icon" href="./assets/magin-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Magin Ground home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M18 3.5 32.5 12v12L18 32.5 3.5 24V12L18 3.5Z" stroke="currentColor" stroke-width="1.4" />
+              <path d="m10 22.8 4.4-10.2 3.7 7.1 3.8-7.1L26 22.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="18" cy="18" r="2" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-type">
+            <strong>MAGIN<span>GROUND</span></strong>
+            <small>THE GAME LIBRARY</small>
+          </span>
+        </a>
+
+        <div class="sidebar-content">
+          <p class="nav-label">YOUR SPACE</p>
+          <nav class="primary-nav" aria-label="Library views">
+            <button class="nav-link is-active" type="button" data-view="discover" aria-current="page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" /><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" /></svg>
+              <span>Discover</span>
+              <span class="nav-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="nav-link" type="button" data-view="library">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" /><path d="M4 17a2 2 0 0 1 2-2h14M8 7h8M8 10h6" /></svg>
+              <span>My library</span>
+              <span class="nav-count" id="libraryCount">03</span>
+            </button>
+            <button class="nav-link" type="button" data-view="favorites">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 10.4-8.8 10.4S3.2 13.9 3.2 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.8 1.8Z" /></svg>
+              <span>Favorites</span>
+              <span class="nav-count" id="favoriteCount">00</span>
+            </button>
+            <button class="nav-link" type="button" data-view="recent">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /><path d="M4.2 5.5 3.5 9l3.6-.3" /></svg>
+              <span>Recently viewed</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-divider"></div>
+          <p class="nav-label">EXPLORE BY GENRE</p>
+          <nav class="genre-nav" aria-label="Filter by genre">
+            <button class="genre-link" type="button" data-category="open-world"><span class="genre-dot dot-coral"></span><span>Open world</span><span class="genre-count">02</span></button>
+            <button class="genre-link" type="button" data-category="voxel"><span class="genre-dot dot-lime"></span><span>Voxel worlds</span><span class="genre-count">01</span></button>
+            <button class="genre-link" type="button" data-category="rpg"><span class="genre-dot dot-violet"></span><span>RPG adventures</span><span class="genre-count">01</span></button>
+            <button class="genre-link" type="button" data-category="sandbox"><span class="genre-dot dot-blue"></span><span>Sandboxes</span><span class="genre-count">02</span></button>
+          </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-promo">
+            <span class="promo-orbit" aria-hidden="true"></span>
+            <span class="promo-eyebrow">A WORLD OF YOUR OWN</span>
+            <p>Good games leave the door open.</p>
+            <span class="promo-caption">BUILT TO EXPLORE <span>✳</span></span>
+          </div>
+          <div class="sidebar-footnote"><span class="online-indicator"></span> LOCAL COLLECTION <span class="footnote-version">v1.0</span></div>
+        </div>
+      </aside>
+
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation"></button>
+
+      <div class="main-column">
+        <header class="topbar" id="top">
+          <button class="mobile-menu-toggle" id="mobileMenu" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <div class="topbar-location"><span class="location-mark"></span><span>MAGIN / <strong>WORLD SELECT</strong></span></div>
+          <div class="topbar-actions">
+            <label class="search-box" for="searchInput">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+              <input id="searchInput" type="search" placeholder="Find your next world" autocomplete="off" />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <span class="profile-chip" title="Your local game library"><span class="profile-avatar">M</span><span class="profile-name">PLAYER ONE</span><span class="profile-chevron" aria-hidden="true">⌄</span></span>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-art" aria-hidden="true"></div>
+            <div class="hero-texture" aria-hidden="true"></div>
+            <div class="hero-content">
+              <div class="hero-kicker"><span class="live-dot"></span><span>FEATURED PROJECT</span><span class="hero-kicker-divider"></span><span>01 <span class="dim">/ 03</span></span></div>
+              <div class="hero-copy">
+                <p class="hero-label">OPEN WORLD <span>·</span> SANDBOX</p>
+                <h1 id="heroTitle">Make a world<br />of your own<span class="hero-period">.</span></h1>
+                <p class="hero-description">Open roads, big ideas. Discover a sandbox built around freedom, customization, and the joy of making it yours.</p>
+                <div class="hero-actions">
+                  <button class="button button-primary" type="button" data-open-game="defy">Explore Defy <span aria-hidden="true">↗</span></button>
+                  <button class="button button-quiet" type="button" id="browseButton">Browse library <span aria-hidden="true">↓</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="hero-aside" aria-hidden="true">
+              <span class="hero-index">M / 001</span>
+              <span class="hero-aside-line"></span>
+              <span class="hero-side-caption">GO<br />YOUR<br />OWN WAY</span>
+            </div>
+            <div class="hero-footer"><span><span class="tiny-circle"></span> AN OPEN-SOURCE GAME PROJECT</span><span class="hero-footer-right">FREEDOM, IN PROGRESS <span>↗</span></span></div>
+          </section>
+
+          <section class="library-overview" aria-label="Library overview">
+            <div class="overview-intro"><span class="overview-spark">✳</span><span>YOUR PERSONAL UNIVERSE</span></div>
+            <div class="overview-stat"><strong id="overviewWorldCount">03</strong><span>WORLD<br />PROJECTS</span></div>
+            <span class="overview-separator"></span>
+            <div class="overview-stat"><strong>03</strong><span>WAYS TO<br />GET LOST</span></div>
+            <span class="overview-separator"></span>
+            <div class="overview-note"><span class="overview-note-mark">↳</span><span>One library. A thousand<br class="desktop-only" /> ways to play.</span></div>
+            <div class="overview-star" aria-hidden="true">✳</div>
+          </section>
+
+          <section class="collection-section" id="collection" aria-labelledby="collectionTitle">
+            <div class="section-heading-row">
+              <div>
+                <p class="section-eyebrow" id="sectionEyebrow">PICK YOUR NEXT ADVENTURE</p>
+                <h2 id="collectionTitle">Your library<span class="heading-count" id="headingCount"> / 03</span></h2>
+                <p class="section-description" id="sectionDescription">Independent worlds, ready for a closer look.</p>
+              </div>
+              <label class="sort-control" for="sortSelect"><span>SORT</span><select id="sortSelect" aria-label="Sort games"><option value="featured">Featured</option><option value="name">Name A–Z</option></select><span class="sort-chevron" aria-hidden="true">⌄</span></label>
+            </div>
+
+            <div class="filter-row" role="group" aria-label="Filter games by genre">
+              <button class="filter-chip is-active" type="button" data-category="all" aria-pressed="true">All worlds <span>03</span></button>
+              <button class="filter-chip" type="button" data-category="open-world" aria-pressed="false">Open world</button>
+              <button class="filter-chip" type="button" data-category="voxel" aria-pressed="false">Voxel</button>
+              <button class="filter-chip" type="button" data-category="rpg" aria-pressed="false">RPG</button>
+              <button class="filter-chip" type="button" data-category="sandbox" aria-pressed="false">Sandbox</button>
+            </div>
+
+            <div class="games-grid" id="gamesGrid" aria-live="polite" aria-busy="false"></div>
+            <div class="empty-state" id="emptyState" hidden>
+              <span class="empty-icon" aria-hidden="true">⌕</span>
+              <p class="empty-title" id="emptyTitle">No worlds found</p>
+              <p class="empty-copy" id="emptyCopy">Try a different search or filter.</p>
+              <button class="button button-outline" id="resetFilters" type="button">Reset filters</button>
+            </div>
+          </section>
+
+          <footer class="page-footer"><span><span class="footer-emblem">M</span> MAGIN GROUND <span class="footer-separator">/</span> GAME LIBRARY</span><span>OPEN WORLDS. OPEN SOURCE. <span class="footer-spark">✳</span></span></footer>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="game-dialog" id="gameDialog" aria-labelledby="dialogTitle">
+      <button class="dialog-close" id="dialogClose" type="button" aria-label="Close project details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      <div class="dialog-art" id="dialogArt" aria-hidden="true"><span class="dialog-art-wordmark" id="dialogWordmark"></span><span class="dialog-art-index" id="dialogIndex"></span></div>
+      <div class="dialog-content">
+        <p class="dialog-eyebrow"><span class="live-dot"></span><span id="dialogStatus"></span></p>
+        <h2 id="dialogTitle"></h2>
+        <p class="dialog-description" id="dialogDescription"></p>
+        <div class="dialog-facts">
+          <div><span>GENRE</span><strong id="dialogGenre"></strong></div>
+          <div><span>ENGINE / TECH</span><strong id="dialogEngine"></strong></div>
+          <div><span>IN THIS LIBRARY</span><strong class="dialog-path" id="dialogPath"></strong></div>
+        </div>
+        <div class="dialog-actions">
+          <a class="button button-primary" id="repoLink" href="#" target="_blank" rel="noopener noreferrer">View project source <span aria-hidden="true">↗</span></a>
+          <a class="dialog-readme" id="readmeLink" href="#" target="_blank" rel="noopener noreferrer">Read project notes <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="dialog-footnote" id="dialogFootnote"></p>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

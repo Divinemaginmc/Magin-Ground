@@ -7,7 +7,9 @@ music/
 # Godot-specific ignores
 .import/
 export.cfg
+# Keep the reproducible Android test export target in version control.
 export_presets.cfg
+!export_presets.cfg
 
 # Imported translations (automatically generated from CSV files)
 *.translation

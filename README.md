@@ -3,6 +3,18 @@
 
 `Magin-Ground` is an organized, multi-engine repository containing open-source AA/AAA game engine reimplementations, standalone 3D voxel sandboxes, and modular Godot 4 systems for building **Los Angeles Crimes (LAC)** / GTA-style open-world Android games.
 
+## Game Library
+
+A lightweight, responsive game-library interface lives at the repository root. It highlights the projects currently included here, with search, genre filters, favorites, recently viewed projects, and source links. Favorites and history are saved locally in your browser.
+
+Run it locally from the repository root:
+
+```sh
+python3 -m http.server 4173 --bind 0.0.0.0
+```
+
+Then open `http://localhost:4173`.
+
 ---
 
 ## Repository Directory Map
@@ -60,11 +72,20 @@
 
 ---
 
-## Cloud Android APK Compilation (GitHub Actions)
+## Android Test APKs
 
-`Magin-Ground` includes an automated cloud builder at **`.github/workflows/build-lac-apk.yml`** that compiles Godot 4 projects into debug Android `.apk` files without local PC hardware:
+A CI workflow builds two debug APKs on the current development branch:
 
-1. Open the **Actions** tab on GitHub.
-2. Select **Build LAC Android APK** -> **Run workflow**.
-3. Enter the relative path to any folder containing a `project.godot` and `export_presets.cfg` (e.g., `gta-lac/modules/open-theft-auto` or `gta-lac/defy`).
-4. Download the compiled **`MaginLAC-Debug-APK`** from the workflow run's **Artifacts** section.
+- **Magin Ground library** — a small Android WebView wrapper around the responsive game-library UI. Its HTML, styles, and artwork are bundled locally, so the library opens offline; source links open in the browser.
+- **Defy** — the Godot project at `gta-lac/defy`, exported as an arm64 Android debug build.
+
+Push changes to the app or Defy project, or run **Actions → Build Test APKs → Run workflow**. Download `magin-ground-library-test-apk` and `defy-game-test-apk` from that run's Artifacts section. These are test builds, not Play Store releases.
+
+The library APK can be built locally with JDK 17, Android SDK API 35, and Gradle 8.9:
+
+```sh
+node scripts/build-mobile-web.mjs
+gradle --no-daemon -p mobile-app assembleDebug
+```
+
+The Defy APK uses the versioned Android export preset at `gta-lac/defy/export_presets.cfg` and the Godot 4.3 Android export templates.

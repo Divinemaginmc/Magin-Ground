@@ -1,0 +1,99 @@
+name: Build Test APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/060a53e8-magin-ground
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'assets/**'
+      - 'scripts/build-mobile-web.mjs'
+      - 'mobile-app/**'
+      - 'gta-lac/defy/**'
+      - '.github/workflows/build-test-apks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-apks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library-apk:
+    name: Magin Ground library APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Bundle the library UI and build a debug APK
+        run: |
+          set -euo pipefail
+          node scripts/build-mobile-web.mjs
+          gradle --no-daemon -p mobile-app assembleDebug
+          apk='mobile-app/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$apk"
+          echo "Built $(du -h "$apk" | cut -f1) library APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magin-ground-library-test-apk
+          path: mobile-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  defy-apk:
+    name: Defy Godot Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Import project and export arm64 debug APK
+        working-directory: gta-lac/defy
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME=/root
+          godot --version
+          mkdir -p artifacts "$HOME/.android"
+          if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
+            keytool -genkeypair \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -keypass android \
+              -alias androiddebugkey \
+              -dname 'CN=Android Debug,O=Android,C=US' \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --path . --editor --import
+          godot --headless --path . --export-debug Android artifacts/Defy-test.apk
+          test -s artifacts/Defy-test.apk
+          echo "Built $(du -h artifacts/Defy-test.apk | cut -f1) Defy APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: defy-game-test-apk
+          path: gta-lac/defy/artifacts/Defy-test.apk
+          if-no-files-found: error
+          retention-days: 7
