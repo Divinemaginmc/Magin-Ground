@@ -34,4 +34,24 @@ jobs:
 
       - name: Compile engine and test modules
         working-directory: voxel/Terasology
-        run: ./gradlew --no-daemon :engine:compileJava :engine-tests:test
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon --stacktrace :engine:compileJava :engine-tests:test > /tmp/terasology-gradle.log 2>&1
+          status=$?
+          cat /tmp/terasology-gradle.log
+          if [[ "$status" -ne 0 ]]; then
+            {
+              echo "## Terasology Gradle failure (exit $status)"
+              echo '```text'
+              tail -n 80 /tmp/terasology-gradle.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              safe_line="${line//%/%25}"
+              safe_line="${safe_line//$'\r'/%0D}"
+              safe_line="${safe_line//::/%3A%3A}"
+              echo "::error title=Terasology Gradle diagnostic::$safe_line"
+            done < <(grep -E 'FAILURE:|What went wrong:|Could not resolve|Could not find|Execution failed|Caused by:|Unsupported class file|No matching variant' /tmp/terasology-gradle.log | head -n 20)
+            exit "$status"
+          fi
