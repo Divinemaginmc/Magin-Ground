@@ -6,7 +6,8 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - working-directory: gta-lac/MaginLAC-Main
+      - name: Validate Godot project and export Android APK
+        working-directory: gta-lac/MaginLAC-Main
         shell: bash
         run: |
           set -eo pipefail
@@ -14,7 +15,24 @@ jobs:
           mkdir -p build/android
           godot --headless --import 2>&1 | tee /tmp/import.log
           godot --headless --quit-after 120 2>&1 | tee /tmp/run.log
-          if grep -E 'SCRIPT ERROR|^ERROR:' /tmp/{import,run}.log; then exit 1; fi
+          # Godot 4.3 dummy renderer can query a freed mesh during teardown.
+          # Require the exact engine frame; other null errors still fail CI.
+          if grep -Eq 'SCRIPT ERROR|^ERROR:' /tmp/import.log; then exit 1; fi
+          awk '
+            pending {
+              pending = 0
+              if (/at: mesh_get_surface_count \(servers\/rendering\/dummy\/storage\/mesh_storage\.h:[0-9]+\)/) {
+                ignored++; next
+              }
+              failed = 1
+            }
+            /^ERROR: Parameter "m" is null\.$/ { pending = 1; next }
+            /SCRIPT ERROR|^ERROR:/ { failed = 1; print "::error::" $0 }
+            END {
+              if (ignored) print "::warning::Headless dummy mesh diagnostics: " ignored
+              exit (failed || pending)
+            }
+          ' /tmp/run.log
           godot --headless --export-debug Android
           test -s build/android/MaginLAC.apk
       - uses: actions/upload-artifact@v4
