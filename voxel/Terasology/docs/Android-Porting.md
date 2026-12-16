@@ -4,6 +4,10 @@
 
 **Not built yet.** This is a native-port plan, not an Android game or APK. The current Android library app is only a catalog and must not be presented as Terasology for Android.
 
+## Initial target device
+
+The first physical-device target is the user's **Samsung Galaxy A15 (arm64)**. The 4G/5G variant and installed Android version have not been specified, so the port must query and log the device's actual EGL vendor/renderer, GLES version, extensions, and maximum texture size instead of assuming capabilities from the model name. The first APK target should be `arm64-v8a`; other ABIs are out of scope until the game runs on this device.
+
 ## Why this is a port, not an APK export
 
 The checked-in Terasology workspace has a `facades/PC` application and no Android facade or Android Gradle module. The PC runtime uses GLFW for its window/event loop, LWJGL desktop OpenGL for rendering, and OpenAL for audio. The engine has hundreds of direct LWJGL/OpenGL calls, and the project README currently lists Windows, macOS, and Linux with OpenGL 3.3 as its supported requirements. Android's EGL/GLES lifecycle, input, audio, storage, and native libraries need separate implementations; GLES is not a drop-in OpenGL 3.3 replacement.
