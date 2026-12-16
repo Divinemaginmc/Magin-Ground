@@ -72,8 +72,8 @@ jobs:
         run: |
           set -euo pipefail
           export HOME=/root
-          godot --version
           mkdir -p artifacts "$HOME/.android"
+          godot --version
           if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
             keytool -genkeypair \
               -keystore "$HOME/.android/debug.keystore" \
@@ -86,10 +86,50 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
-          godot --headless --path . --editor --import
-          godot --headless --path . --export-debug Android artifacts/Defy-test.apk
+
+          report_failure() {
+            local stage="$1" status="$2" log_file="$3"
+            {
+              echo "## Defy ${stage} failed (exit ${status})"
+              echo '```text'
+              tail -n 80 "$log_file"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            local emitted=0 line safe_line
+            while IFS= read -r line; do
+              if [[ "$line" == *ERROR* || "$line" == *error* || "$line" == *Error* ]]; then
+                safe_line="${line//%/%25}"
+                safe_line="${safe_line//$'\r'/%0D}"
+                safe_line="${safe_line//::/%3A%3A}"
+                echo "::error title=Defy ${stage}::${safe_line}"
+                emitted=1
+              fi
+            done < "$log_file"
+            if [[ "$emitted" -eq 0 ]]; then
+              echo "::error title=Defy ${stage}::Godot exited with status ${status}; see the job summary for the last 80 log lines."
+            fi
+          }
+
+          set +e
+          godot --headless --path . --editor --import > /tmp/defy-import.log 2>&1
+          import_status=$?
+          set -e
+          if [[ "$import_status" -ne 0 ]]; then
+            report_failure import "$import_status" /tmp/defy-import.log
+            exit "$import_status"
+          fi
+
+          set +e
+          godot --headless --path . --export-debug Android artifacts/Defy-test.apk > /tmp/defy-export.log 2>&1
+          export_status=$?
+          set -e
+          if [[ "$export_status" -ne 0 ]]; then
+            report_failure export "$export_status" /tmp/defy-export.log
+            exit "$export_status"
+          fi
+
           test -s artifacts/Defy-test.apk
-          echo "Built $(du -h artifacts/Defy-test.apk | cut -f1) Defy APK"
+          echo "Built $(du -h artifacts/Defy-test.apk | cut -f1) Defy APK" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
