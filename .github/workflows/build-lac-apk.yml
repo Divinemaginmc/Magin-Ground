@@ -1,0 +1,23 @@
+name: MaginLAC Android
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: gta-lac/MaginLAC-Main
+        shell: bash
+        run: |
+          set -eo pipefail
+          export HOME=/root
+          mkdir -p build/android
+          godot --headless --import 2>&1 | tee /tmp/import.log
+          godot --headless --quit-after 120 2>&1 | tee /tmp/run.log
+          if grep -E 'SCRIPT ERROR|^ERROR:' /tmp/{import,run}.log; then exit 1; fi
+          godot --headless --export-debug Android
+          test -s build/android/MaginLAC.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaginLAC
+          path: gta-lac/MaginLAC-Main/build/android/MaginLAC.apk
