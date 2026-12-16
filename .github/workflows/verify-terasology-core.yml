@@ -47,11 +47,16 @@ jobs:
               tail -n 80 /tmp/terasology-gradle.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            awk '/What went wrong:/ {capture=1} capture {print; if (++lines >= 35) exit}' /tmp/terasology-gradle.log > /tmp/terasology-gradle-diagnostics.log
+            if [[ ! -s /tmp/terasology-gradle-diagnostics.log ]]; then
+              tail -n 35 /tmp/terasology-gradle.log > /tmp/terasology-gradle-diagnostics.log
+            fi
             while IFS= read -r line; do
+              [[ -z "$line" ]] && continue
               safe_line="${line//%/%25}"
               safe_line="${safe_line//$'\r'/%0D}"
               safe_line="${safe_line//::/%3A%3A}"
               echo "::error title=Terasology Gradle diagnostic::$safe_line"
-            done < <(grep -E 'FAILURE:|What went wrong:|Could not resolve|Could not find|Execution failed|Caused by:|Unsupported class file|No matching variant' /tmp/terasology-gradle.log | head -n 20)
+            done < /tmp/terasology-gradle-diagnostics.log
             exit "$status"
           fi
