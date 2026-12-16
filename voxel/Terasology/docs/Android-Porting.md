@@ -4,7 +4,7 @@
 
 **Not built yet.** This is a native-port plan, not an Android game or APK. The current Android library app is only a catalog and must not be presented as Terasology for Android.
 
-The first code slice is underway: the PC and headless facades now share a JVM monotonic clock instead of requiring GLFW for timekeeping, and CI is set up to compile the engine and run its tests. This removes one desktop dependency only; rendering, audio, input, modules, and an installable Android game are still outstanding.
+The first code slice is complete: the PC and headless timer paths share a JVM monotonic clock instead of requiring GLFW for timekeeping. The engine compile and engine test suite passed in [CI run 49832794976](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/49832794976) on Java 17. This removes one desktop dependency only; there is still no Android facade, Android app module, APK, or device-tested game. Rendering, audio, input, storage integration, native dependencies, and gameplay modules remain outstanding.
 
 ## Initial target device
 
@@ -15,6 +15,8 @@ The first physical-device target is the user's **Samsung Galaxy A15 (arm64)**. T
 The checked-in Terasology workspace has a `facades/PC` application and no Android facade or Android Gradle module. The PC runtime uses GLFW for its window/event loop, LWJGL desktop OpenGL for rendering, and OpenAL for audio. The engine has hundreds of direct LWJGL/OpenGL calls, and the project README currently lists Windows, macOS, and Linux with OpenGL 3.3 as its supported requirements. Android's EGL/GLES lifecycle, input, audio, storage, and native libraries need separate implementations; GLES is not a drop-in OpenGL 3.3 replacement.
 
 The repository snapshot also has no game modules in `voxel/Terasology/modules`. A client port will need a supported way to install or bundle the actual modules before a world can be created.
+
+The Android host cannot simply reuse the PC `main()` or the existing frame loop: the PC entry point is a command-line launcher, and the engine currently owns its own blocking tick loop. `TerasologyEngine` also initializes Bullet native code directly during construction. Shared engine code still imports desktop-only AWT/Swing APIs, and renderer code makes direct desktop OpenGL calls. These are concrete integration boundaries to remove or replace before a native Activity can run the game; the timer change does not address them.
 
 ## Native-port milestones
 
