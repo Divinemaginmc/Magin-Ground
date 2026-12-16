@@ -57,7 +57,7 @@ func focus() -> Vector3:
 func _process(delta):
 	var aim := Basis.from_euler(Vector3(pitch, yaw, 0))
 	var target := focus() + Vector3.UP * (1.7 if car else .84)
-	var dest := target + aim.z * (8 if car else 5) + aim.x * (0 if car else .72)
+	var dest: Vector3 = target + aim.z * (8 if car else 5) + aim.x * (0.0 if car else .72)
 	var query := PhysicsRayQueryParameters3D.create(target, dest)
 	query.exclude = [get_rid(), car.get_rid() if car else get_rid()]
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
