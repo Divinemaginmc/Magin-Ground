@@ -24,6 +24,7 @@ jobs:
               if (/at: mesh_get_surface_count \(servers\/rendering\/dummy\/storage\/mesh_storage\.h:[0-9]+\)/) {
                 ignored++; next
               }
+              if (!failed) print "::error::Unexpected mesh frame: " $0
               failed = 1
             }
             /^ERROR: Parameter "m" is null\.$/ { pending = 1; next }
@@ -33,7 +34,7 @@ jobs:
               exit (failed || pending)
             }
           ' /tmp/run.log
-          godot --headless --export-debug Android
+          godot --headless --export-debug Android 2>&1 | tee /tmp/export.log || { tail -15 /tmp/export.log | sed "s/^/::error::/"; exit 1; }
           test -s build/android/MaginLAC.apk
       - uses: actions/upload-artifact@v4
         with:
