@@ -32,6 +32,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare empty modules directory for Gradle settings
+        working-directory: voxel/Terasology
+        run: mkdir -p modules
+
       - name: Compile engine and test modules
         working-directory: voxel/Terasology
         shell: bash
