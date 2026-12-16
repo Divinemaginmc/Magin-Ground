@@ -72,8 +72,30 @@ jobs:
         run: |
           set -euo pipefail
           export HOME=/root
-          mkdir -p artifacts "$HOME/.android"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          mkdir -p artifacts "$HOME/.android" "$XDG_CONFIG_HOME/godot"
           godot --version
+          java_bin="$(readlink -f "$(command -v java)")"
+          JAVA_SDK_PATH="${JAVA_HOME:-$(dirname "$(dirname "$java_bin")")}"
+          ANDROID_SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$ANDROID_SDK_PATH" || ! -d "$ANDROID_SDK_PATH/platform-tools" ]]; then
+            adb_path="$(command -v adb || true)"
+            if [[ -n "$adb_path" ]]; then
+              ANDROID_SDK_PATH="$(dirname "$(dirname "$(readlink -f "$adb_path")")")"
+            fi
+          fi
+          if [[ ! -d "$ANDROID_SDK_PATH/platform-tools" ]]; then
+            echo "::error::Android SDK not found in container environment."
+            exit 1
+          fi
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_PATH"
+          export/android/java_sdk_path = "$JAVA_SDK_PATH"
+          EOF
+          echo "Godot Android SDK: $ANDROID_SDK_PATH"
+          echo "Godot Java SDK: $JAVA_SDK_PATH"
           if [[ ! -f "$HOME/.android/debug.keystore" ]]; then
             keytool -genkeypair \
               -keystore "$HOME/.android/debug.keystore" \
