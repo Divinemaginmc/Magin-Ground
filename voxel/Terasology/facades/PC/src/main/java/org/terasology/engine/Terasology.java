@@ -20,17 +20,16 @@ import org.terasology.engine.core.modes.StateLoading;
 import org.terasology.engine.core.modes.StateMainMenu;
 import org.terasology.engine.core.subsystem.EngineSubsystem;
 import org.terasology.engine.core.subsystem.common.ConfigurationSubsystem;
+import org.terasology.engine.core.subsystem.common.JvmTimer;
 import org.terasology.engine.core.subsystem.common.hibernation.HibernationSubsystem;
 import org.terasology.engine.core.subsystem.config.BindsSubsystem;
 import org.terasology.engine.core.subsystem.headless.HeadlessAudio;
 import org.terasology.engine.core.subsystem.headless.HeadlessGraphics;
-import org.terasology.engine.core.subsystem.headless.HeadlessTimer;
 import org.terasology.engine.core.subsystem.headless.mode.HeadlessStateChangeListener;
 import org.terasology.engine.core.subsystem.headless.mode.StateHeadlessSetup;
 import org.terasology.engine.core.subsystem.lwjgl.LwjglAudio;
 import org.terasology.engine.core.subsystem.lwjgl.LwjglGraphics;
 import org.terasology.engine.core.subsystem.lwjgl.LwjglInput;
-import org.terasology.engine.core.subsystem.lwjgl.LwjglTimer;
 import org.terasology.engine.game.GameManifest;
 import org.terasology.engine.network.NetworkMode;
 import org.terasology.engine.rendering.nui.layers.mainMenu.savedGames.GameInfo;
@@ -304,13 +303,13 @@ public final class Terasology implements Callable<Integer> {
     private void populateSubsystems(TerasologyEngineBuilder builder) {
         if (isHeadless) {
             builder.add(new HeadlessGraphics())
-                    .add(new HeadlessTimer())
+                    .add(new JvmTimer())
                     .add(new HeadlessAudio());
         } else {
             EngineSubsystem audio = soundEnabled ? new LwjglAudio() : new HeadlessAudio();
             builder.add(audio)
                     .add(new LwjglGraphics())
-                    .add(new LwjglTimer())
+                    .add(new JvmTimer())
                     .add(new LwjglInput())
                     .add(new BindsSubsystem());
             builder.add(new DiscordRPCSubSystem());

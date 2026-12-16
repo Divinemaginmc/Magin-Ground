@@ -5,8 +5,8 @@ package org.terasology.engine.core.subsystem.headless;
 import org.terasology.context.Lifetime;
 import org.terasology.engine.core.EngineTime;
 import org.terasology.engine.core.Time;
+import org.terasology.engine.core.internal.JvmTime;
 import org.terasology.engine.core.subsystem.common.TimeSubsystem;
-import org.terasology.engine.core.subsystem.headless.device.TimeSystem;
 import org.terasology.gestalt.di.ServiceRegistry;
 
 import javax.inject.Inject;
@@ -30,7 +30,7 @@ public class HeadlessTimer implements TimeSubsystem {
     }
 
     private void initTimer(ServiceRegistry serviceRegistry) {
-        time = new TimeSystem();
+        time = new JvmTime();
         serviceRegistry.with(Time.class).lifetime(Lifetime.Singleton).use(() -> time);
         serviceRegistry.with(EngineTime.class).lifetime(Lifetime.Singleton).use(() -> time);
     }

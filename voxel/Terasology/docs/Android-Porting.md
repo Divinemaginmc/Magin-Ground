@@ -4,6 +4,8 @@
 
 **Not built yet.** This is a native-port plan, not an Android game or APK. The current Android library app is only a catalog and must not be presented as Terasology for Android.
 
+The first code slice is underway: the PC and headless facades now share a JVM monotonic clock instead of requiring GLFW for timekeeping, and CI is set up to compile the engine and run its tests. This removes one desktop dependency only; rendering, audio, input, modules, and an installable Android game are still outstanding.
+
 ## Initial target device
 
 The first physical-device target is the user's **Samsung Galaxy A15 (arm64)**. The 4G/5G variant and installed Android version have not been specified, so the port must query and log the device's actual EGL vendor/renderer, GLES version, extensions, and maximum texture size instead of assuming capabilities from the model name. The first APK target should be `arm64-v8a`; other ABIs are out of scope until the game runs on this device.
