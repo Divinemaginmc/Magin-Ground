@@ -1,60 +1,64 @@
 const games = [
   {
-    id: "defy",
+    id: "terasology",
     number: "01",
+    title: "Terasology",
+    coverName: "Terasology",
+    coverStatus: "DESKTOP BUILD",
+    coverType: "OFFICIAL DOWNLOAD",
+    description: "Get the official desktop game; there is no Android version.",
+    summary: "Terasology is a modular voxel sandbox. Its official GitHub releases provide a desktop game ZIP and a multi-platform launcher for Windows, macOS, and Linux. This library links to those upstream downloads; it does not bundle the game.",
+    genre: "Voxel sandbox",
+    engine: "Java 17 · Desktop",
+    engineShort: "DESKTOP · JAVA 17",
+    tag: "VOXEL · DESKTOP GAME",
+    categories: ["voxel", "sandbox"],
+    path: "voxel/Terasology",
+    readme: "https://github.com/MovingBlocks/Terasology#readme",
+    repo: "https://github.com/MovingBlocks/Terasology",
+    downloadUrl: "https://github.com/MovingBlocks/Terasology/releases/latest/download/TerasologyOmega.zip",
+    downloadLabel: "Download desktop game ZIP",
+    launcherUrl: "https://github.com/MovingBlocks/TerasologyLauncher/releases/latest",
+    launcherLabel: "Get official launcher",
+    note: "Desktop only: the official requirements list Windows, macOS, or Linux (64-bit). The direct game ZIP requires Java 17; the recommended launcher offers platform-specific downloads and fetches game data. These are large external downloads from the official MovingBlocks GitHub releases. No Android build is available."
+  },
+  {
+    id: "defy",
+    number: "02",
     title: "Defy",
     coverName: "DEFY",
-    coverStatus: "IN DEVELOPMENT",
-    coverType: "THE OPEN ROAD IS YOURS",
-    description: "An open-world sandbox focused on freedom, customization, and modding.",
-    summary: "Defy is an open-source, GTA-inspired open-world sandbox built with Godot / Redot 4.x. Its focus is freedom, customization, and modding.",
-    genre: "Open-world sandbox",
+    coverStatus: "SOURCE ONLY",
+    coverType: "NO BUILD BUNDLED",
+    description: "Defy source is available here; no ready-to-play build is bundled.",
+    summary: "Defy is an open-source, GTA-inspired open-world sandbox built with Godot / Redot 4.x. This repository includes its project source, but the library does not currently bundle a playable build.",
+    genre: "Open-world sandbox project",
     engine: "Godot / Redot 4.x",
     engineShort: "GODOT / REDOT",
-    tag: "OPEN WORLD · SANDBOX",
+    tag: "OPEN WORLD · SOURCE",
     categories: ["open-world", "sandbox"],
     path: "gta-lac/defy",
     readme: "https://github.com/FOSS-Supremacy/defy#readme",
     repo: "https://github.com/FOSS-Supremacy/defy",
-    note: "This collection includes the project source. Check the upstream README for current build requirements and progress."
+    note: "The repository contains the Godot project source. The separate CI test APK is not bundled here and has not been device-tested."
   },
   {
     id: "openmw",
-    number: "02",
+    number: "03",
     title: "OpenMW",
     coverName: "OpenMW",
-    coverStatus: "ENGINE SOURCE",
-    coverType: "RETURN TO THE ASHES",
-    description: "A modern, open-source engine for an expansive classic RPG world.",
+    coverStatus: "SOURCE ONLY",
+    coverType: "ENGINE SOURCE",
+    description: "Engine source only; original Morrowind game data is not included.",
     summary: "OpenMW is a modern reimplementation of the Morrowind engine, with contemporary rendering and Lua scripting. The engine source is here; the original game data is not included.",
     genre: "Open-world RPG engine",
     engine: "C++ · OpenSceneGraph",
     engineShort: "C++ · OPENSCENEGRAPH",
-    tag: "RPG · OPEN WORLD",
+    tag: "RPG · ENGINE SOURCE",
     categories: ["open-world", "rpg"],
     path: "engines/openmw",
     readme: "https://github.com/OpenMW/openmw#readme",
     repo: "https://github.com/OpenMW/openmw",
     note: "OpenMW is an engine project, not a bundled game. You will need legally obtained Morrowind game data to play."
-  },
-  {
-    id: "terasology",
-    number: "03",
-    title: "Terasology",
-    coverName: "Terasology",
-    coverStatus: "MODULAR WORLD",
-    coverType: "BUILD WHAT COMES NEXT",
-    description: "A community-built voxel world platform that grows through modules.",
-    summary: "Terasology is a modular voxel world platform inspired by block-building games. A community of developers and creators builds new gameplay through modules.",
-    genre: "Voxel sandbox",
-    engine: "Java 17 · Gradle",
-    engineShort: "JAVA · MODULAR",
-    tag: "VOXEL · SANDBOX",
-    categories: ["voxel", "sandbox"],
-    path: "voxel/Terasology",
-    readme: "https://github.com/MovingBlocks/Terasology#readme",
-    repo: "https://github.com/MovingBlocks/Terasology",
-    note: "Explore the upstream README for launcher options, installation notes, and community modules."
   }
 ];
 
@@ -133,12 +137,12 @@ function updateViewCopy() {
     discover: {
       eyebrow: "PICK YOUR NEXT ADVENTURE",
       title: "Your library",
-      description: "Independent worlds, ready for a closer look."
+      description: "Terasology has an official desktop download; Defy and OpenMW are source-only entries."
     },
     library: {
       eyebrow: state.category === "all" ? "YOUR PERSONAL UNIVERSE" : `EXPLORE ${categoryNames[state.category].toUpperCase()}`,
       title: state.category === "all" ? "My library" : categoryNames[state.category],
-      description: state.category === "all" ? "Every world in your collection, all in one place." : `World projects tagged ${categoryNames[state.category].toLowerCase()}.`
+      description: state.category === "all" ? "Get Terasology's official desktop game here; the other entries are source-only." : `Projects tagged ${categoryNames[state.category].toLowerCase()}.`
     },
     favorites: {
       eyebrow: "YOUR SHORTLIST",
@@ -177,13 +181,14 @@ function getVisibleGames() {
 
 function cardMarkup(game) {
   const isSaved = favorites.has(game.id);
+  const statusClass = game.downloadUrl ? "status-download" : "status-source";
   return `
     <article class="game-card">
       <button class="card-main" type="button" data-open-game="${game.id}" aria-label="View details for ${game.title}">
         <div class="cover cover--${game.id}" aria-hidden="true">
           <div class="cover-topline">
             <span class="cover-code">MAGIN / ${game.number}</span>
-            <span class="cover-status"><i></i>${game.coverStatus}</span>
+            <span class="cover-status ${statusClass}"><i></i>${game.coverStatus}</span>
           </div>
           <span class="cover-wordmark">${game.coverName}</span>
           <div class="cover-bottomline"><span class="cover-type">${game.coverType}</span><span class="cover-code">↗</span></div>
@@ -255,7 +260,7 @@ function render() {
   elements.headingCount.textContent = ` / ${padCount(visible.length)}`;
   elements.libraryCount.textContent = padCount(games.length);
   elements.favoriteCount.textContent = padCount(favorites.size);
-  elements.overviewCount.textContent = padCount(games.length);
+  elements.overviewCount.textContent = padCount(games.filter((game) => game.downloadUrl).length);
   updateEmptyState(visible);
 }
 
@@ -302,7 +307,24 @@ function openGame(id) {
   document.getElementById("dialogEngine").textContent = game.engine;
   document.getElementById("dialogPath").textContent = game.path;
   document.getElementById("dialogFootnote").textContent = game.note;
-  document.getElementById("repoLink").href = game.repo;
+
+  const downloadLink = document.getElementById("gameDownloadLink");
+  downloadLink.hidden = !game.downloadUrl;
+  if (game.downloadUrl) {
+    downloadLink.href = game.downloadUrl;
+    downloadLink.innerHTML = `${game.downloadLabel} <span aria-hidden="true">↓</span>`;
+  }
+
+  const launcherLink = document.getElementById("launcherLink");
+  launcherLink.hidden = !game.launcherUrl;
+  if (game.launcherUrl) {
+    launcherLink.href = game.launcherUrl;
+    launcherLink.innerHTML = `${game.launcherLabel} <span aria-hidden="true">↗</span>`;
+  }
+
+  const repoLink = document.getElementById("repoLink");
+  repoLink.href = game.repo;
+  repoLink.className = "button button-outline";
   document.getElementById("readmeLink").href = game.readme;
   elements.dialog.showModal();
   render();

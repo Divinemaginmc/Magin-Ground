@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c0f12" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="description" content="Magin Ground — a curated library of open-world games, sandboxes, and game projects." />
+    <meta name="description" content="Magin Ground — browse game projects and download the official Terasology desktop game." />
     <title>Magin Ground — Game Library</title>
     <link rel="icon" href="./assets/magin-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
@@ -96,13 +96,13 @@
             <div class="hero-art" aria-hidden="true"></div>
             <div class="hero-texture" aria-hidden="true"></div>
             <div class="hero-content">
-              <div class="hero-kicker"><span class="live-dot"></span><span>FEATURED PROJECT</span><span class="hero-kicker-divider"></span><span>01 <span class="dim">/ 03</span></span></div>
+              <div class="hero-kicker"><span class="live-dot"></span><span>OFFICIAL GAME DOWNLOAD</span><span class="hero-kicker-divider"></span><span>01 <span class="dim">/ 03</span></span></div>
               <div class="hero-copy">
-                <p class="hero-label">OPEN WORLD <span>·</span> SANDBOX</p>
-                <h1 id="heroTitle">Make a world<br />of your own<span class="hero-period">.</span></h1>
-                <p class="hero-description">Open roads, big ideas. Discover a sandbox built around freedom, customization, and the joy of making it yours.</p>
+                <p class="hero-label">TERASOLOGY <span>·</span> VOXEL SANDBOX</p>
+                <h1 id="heroTitle">A world to<br />build and explore<span class="hero-period">.</span></h1>
+                <p class="hero-description">Get the real desktop game from Terasology's official releases. Windows, macOS, and Linux only; this is not an Android game.</p>
                 <div class="hero-actions">
-                  <button class="button button-primary" type="button" data-open-game="defy">Explore Defy <span aria-hidden="true">↗</span></button>
+                  <button class="button button-primary" type="button" data-open-game="terasology">Get Terasology <span aria-hidden="true">↗</span></button>
                   <button class="button button-quiet" type="button" id="browseButton">Browse library <span aria-hidden="true">↓</span></button>
                 </div>
               </div>
@@ -110,18 +110,18 @@
             <div class="hero-aside" aria-hidden="true">
               <span class="hero-index">M / 001</span>
               <span class="hero-aside-line"></span>
-              <span class="hero-side-caption">GO<br />YOUR<br />OWN WAY</span>
+              <span class="hero-side-caption">VOXEL<br />WORLDS<br />AWAIT</span>
             </div>
-            <div class="hero-footer"><span><span class="tiny-circle"></span> AN OPEN-SOURCE GAME PROJECT</span><span class="hero-footer-right">FREEDOM, IN PROGRESS <span>↗</span></span></div>
+            <div class="hero-footer"><span><span class="tiny-circle"></span> OFFICIAL DESKTOP GAME RELEASE</span><span class="hero-footer-right">WINDOWS · MACOS · LINUX <span>↗</span></span></div>
           </section>
 
           <section class="library-overview" aria-label="Library overview">
             <div class="overview-intro"><span class="overview-spark">✳</span><span>YOUR PERSONAL UNIVERSE</span></div>
-            <div class="overview-stat"><strong id="overviewWorldCount">03</strong><span>WORLD<br />PROJECTS</span></div>
+            <div class="overview-stat"><strong id="overviewWorldCount">01</strong><span>OFFICIAL DESKTOP<br />GAME DOWNLOAD</span></div>
             <span class="overview-separator"></span>
-            <div class="overview-stat"><strong>03</strong><span>WAYS TO<br />GET LOST</span></div>
+            <div class="overview-stat"><strong>02</strong><span>SOURCE-ONLY<br />PROJECTS</span></div>
             <span class="overview-separator"></span>
-            <div class="overview-note"><span class="overview-note-mark">↳</span><span>One library. A thousand<br class="desktop-only" /> ways to play.</span></div>
+            <div class="overview-note"><span class="overview-note-mark">↳</span><span>Terasology is a real desktop release.<br class="desktop-only" /> It cannot run on Android.</span></div>
             <div class="overview-star" aria-hidden="true">✳</div>
           </section>
 
@@ -130,7 +130,7 @@
               <div>
                 <p class="section-eyebrow" id="sectionEyebrow">PICK YOUR NEXT ADVENTURE</p>
                 <h2 id="collectionTitle">Your library<span class="heading-count" id="headingCount"> / 03</span></h2>
-                <p class="section-description" id="sectionDescription">Independent worlds, ready for a closer look.</p>
+                <p class="section-description" id="sectionDescription">Terasology has an official desktop game download; Defy and OpenMW are source-only.</p>
               </div>
               <label class="sort-control" for="sortSelect"><span>SORT</span><select id="sortSelect" aria-label="Sort games"><option value="featured">Featured</option><option value="name">Name A–Z</option></select><span class="sort-chevron" aria-hidden="true">⌄</span></label>
             </div>
@@ -170,7 +170,9 @@
           <div><span>IN THIS LIBRARY</span><strong class="dialog-path" id="dialogPath"></strong></div>
         </div>
         <div class="dialog-actions">
-          <a class="button button-primary" id="repoLink" href="#" target="_blank" rel="noopener noreferrer">View project source <span aria-hidden="true">↗</span></a>
+          <a class="button button-primary" id="gameDownloadLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Download desktop game ZIP <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" id="launcherLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Get official launcher <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" id="repoLink" href="#" target="_blank" rel="noopener noreferrer">View project source <span aria-hidden="true">↗</span></a>
           <a class="dialog-readme" id="readmeLink" href="#" target="_blank" rel="noopener noreferrer">Read project notes <span aria-hidden="true">↗</span></a>
         </div>
         <p class="dialog-footnote" id="dialogFootnote"></p>

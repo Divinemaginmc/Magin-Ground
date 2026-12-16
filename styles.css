@@ -92,7 +92,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .page-content { width: min(100%, 1510px); margin: 0 auto; padding: 29px clamp(24px, 4vw, 60px) 24px; }
 .hero { position: relative; isolation: isolate; min-height: 337px; overflow: hidden; border: 1px solid rgba(239,207,166,.13); border-radius: 13px; background: #252521; box-shadow: 0 14px 44px rgba(0,0,0,.18); }
-.hero-art { position: absolute; z-index: -3; inset: 0; background: url("./assets/defy-world.svg") center 53% / cover no-repeat; transform: scale(1.005); }
+.hero-art { position: absolute; z-index: -3; inset: 0; background: url("./assets/terasology-world.jpg") center 53% / cover no-repeat; transform: scale(1.005); }
 .hero::before { position: absolute; z-index: -2; inset: 0; content: ""; background: linear-gradient(90deg, rgba(13,16,18,.95) 0%, rgba(13,16,18,.82) 30%, rgba(13,16,18,.37) 60%, rgba(13,16,18,.1) 100%), linear-gradient(0deg, rgba(12,15,17,.75), transparent 34%, rgba(15,17,18,.05) 67%); }
 .hero::after { position: absolute; z-index: -1; inset: 0; content: ""; background: radial-gradient(ellipse at 68% 22%, rgba(244,171,112,.13), transparent 35%); mix-blend-mode: screen; pointer-events: none; }
 .hero-texture { position: absolute; z-index: -1; inset: 0; opacity: .14; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; pointer-events: none; }
@@ -169,6 +169,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .cover-code, .cover-type { color: rgba(246,238,219,.77); font-size: 7px; font-weight: 780; letter-spacing: .15em; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
 .cover-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(255,255,255,.19); border-radius: 4px; background: rgba(10,12,11,.48); color: #ece5d7; font-size: 7px; font-weight: 750; letter-spacing: .1em; backdrop-filter: blur(6px); }
 .cover-status i { width: 4px; height: 4px; border-radius: 50%; background: #aec78e; }
+.cover-status.status-download i { background: #aec78e; }
+.cover-status.status-source i { background: #b6a3cd; }
 .cover-wordmark { position: absolute; z-index: 2; bottom: 31px; left: 13px; color: rgba(250,241,222,.92); font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 500; letter-spacing: -.04em; line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
 .cover--defy .cover-wordmark { font-family: Inter, "Segoe UI", sans-serif; font-size: 22px; font-weight: 850; letter-spacing: .16em; }
 .cover--terasology .cover-wordmark { font-size: 23px; letter-spacing: .025em; }
@@ -221,8 +223,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .dialog-facts span { display: block; margin-bottom: 7px; color: #747c75; font-size: 7px; font-weight: 760; letter-spacing: .14em; }
 .dialog-facts strong { display: block; overflow-wrap: anywhere; color: #d6d8cf; font-size: 10px; font-weight: 620; line-height: 1.45; }
 .dialog-facts .dialog-path { color: #c69c74; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; }
-.dialog-actions { display: flex; align-items: center; gap: 19px; margin-top: 19px; }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 15px; margin-top: 19px; }
 .dialog-actions .button { min-height: 37px; }
+.dialog-actions [hidden] { display: none; }
 .dialog-readme { color: #a9b0a7; font-size: 10px; text-decoration: none; transition: color .15s ease; }
 .dialog-readme:hover { color: var(--accent-bright); }
 .dialog-readme span { margin-left: 4px; }

@@ -5,7 +5,7 @@
 
 ## Game Library
 
-A lightweight, responsive game-library interface lives at the repository root. It highlights the projects currently included here, with search, genre filters, favorites, recently viewed projects, and source links. Favorites and history are saved locally in your browser.
+A lightweight, responsive game-library interface lives at the repository root. It includes search, genre filters, favorites, recently viewed projects, and clearly labeled download/source actions. Terasology is the first actual game available from the library: its card opens the official desktop game ZIP and launcher releases from MovingBlocks on GitHub. The download is external, large, and for Windows, macOS, or Linux; there is no Android version. Defy and OpenMW are labeled as source-only entries, not playable games. Favorites and history are saved locally in your browser.
 
 Run it locally from the repository root:
 
@@ -76,10 +76,10 @@ Then open `http://localhost:4173`.
 
 A CI workflow builds two debug APKs on the current development branch:
 
-- **Magin Ground library** — a small Android WebView wrapper around the responsive game-library UI. Its HTML, styles, and artwork are bundled locally, so the library opens offline; source links open in the browser.
-- **Defy** — the Godot project at `gta-lac/defy`, exported as an arm64 Android debug build.
+- **Magin Ground library** — an Android WebView wrapper around the catalog. Its HTML, styles, and artwork are bundled locally, so the catalog opens offline. External download/source links open in the browser. It does not bundle Terasology or run desktop games.
+- **Defy** — the Godot project at `gta-lac/defy`, exported as a separate arm64 Android debug APK. The APK is a CI artifact, not bundled into the library app, and it has not been device-tested.
 
-Push changes to the app or Defy project, or run **Actions → Build Test APKs → Run workflow**. Download `magin-ground-library-test-apk` and `defy-game-test-apk` from that run's Artifacts section. These are test builds, not Play Store releases.
+Push changes to the app or Defy project, or run **Actions → Build Test APKs → Run workflow**. Download `magin-ground-library-test-apk` and `defy-game-test-apk` from that run's Artifacts section. These are test builds, not Play Store releases. Terasology is desktop-only and is distributed from the official MovingBlocks GitHub releases linked in its library card.
 
 The library APK can be built locally with JDK 17, Android SDK API 35, and Gradle 8.9:
 
