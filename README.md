@@ -79,7 +79,7 @@ A CI workflow builds two debug APKs on the current development branch:
 - **Magin Ground library** — an Android WebView wrapper around the catalog. Its HTML, styles, and artwork are bundled locally, so the catalog opens offline. External download/source links open in the browser. It does not bundle Terasology or run desktop games.
 - **Defy** — the Godot project at `gta-lac/defy`, exported as a separate arm64 Android debug APK. The APK is a CI artifact, not bundled into the library app, and it has not been device-tested.
 
-Push changes to the app or Defy project, or run **Actions → Build Test APKs → Run workflow**. Download `magin-ground-library-test-apk` and `defy-game-test-apk` from that run's Artifacts section. These are test builds, not Play Store releases. Terasology is desktop-only and is distributed from the official MovingBlocks GitHub releases linked in its library card.
+Push changes to the app or Defy project, or run **Actions → Build Test APKs → Run workflow**. Download `magin-ground-library-test-apk` and `defy-game-test-apk` from that run's Artifacts section. These are test builds, not Play Store releases. Terasology is currently desktop-only and is distributed from the official MovingBlocks GitHub releases linked in its library card. A true native Android port has not been built; the constraints and playable acceptance criteria are tracked in [`voxel/Terasology/docs/Android-Porting.md`](voxel/Terasology/docs/Android-Porting.md).
 
 The library APK can be built locally with JDK 17, Android SDK API 35, and Gradle 8.9:
 
