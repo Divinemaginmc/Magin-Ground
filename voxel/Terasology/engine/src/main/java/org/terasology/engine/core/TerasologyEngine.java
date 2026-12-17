@@ -112,7 +112,7 @@ import java.util.stream.Collectors;
  * the engine, i.e. providing a "no-frills" server in one case or a full-graphics client in another.
  * </p>
  */
-public class TerasologyEngine implements GameEngine {
+public class TerasologyEngine implements FrameDrivenGameEngine {
 
     private static final Logger logger = LoggerFactory.getLogger(TerasologyEngine.class);
 
@@ -156,6 +156,7 @@ public class TerasologyEngine implements GameEngine {
 
     private ServiceRegistry rootContextRegistry;
     private ServiceRegistry gameContextRegistry;
+    private boolean cleanupPerformed;
 
     /**
      * This constructor initializes the engine by initializing its systems, subsystems and managers. It also verifies
@@ -472,27 +473,24 @@ public class TerasologyEngine implements GameEngine {
 
     @Override
     public synchronized void initializeRun(GameState initialState) {
-        Preconditions.checkState(!running);
+        Preconditions.checkState(!running && !cleanupPerformed, "Engine has already been shut down");
         running = true;
         changeStatus(StandardGameStatus.INITIALIZING);
-        initialize();
 
         try {
+            initialize();
             changeState(initialState);
         } catch (Throwable e) {
             logger.error("Uncaught exception, attempting clean game shutdown", e);
-
-            try {
-                cleanup();
-            } catch (RuntimeException t) {
-                logger.error("Clean game shutdown after an uncaught exception failed", t);
-            }
-            running = false;
-            shutdownRequested = false;
-            changeStatus(StandardGameStatus.UNSTARTED);
-
+            finish();
             throw e;
         }
+    }
+
+    @Override
+    public synchronized void startFrameDrivenRun(GameState initialState) {
+        initializeRun(initialState);
+        changeStatus(StandardGameStatus.RUNNING);
     }
 
     @Override
@@ -505,14 +503,7 @@ public class TerasologyEngine implements GameEngine {
             logger.error("Uncaught exception, attempting clean game shutdown", e);
             throw e;
         } finally {
-            try {
-                cleanup();
-            } catch (RuntimeException t) {
-                logger.error("Clean game shutdown after an uncaught exception failed", t);
-            }
-            running = false;
-            shutdownRequested = false;
-            changeStatus(StandardGameStatus.UNSTARTED);
+            finish();
         }
     }
 
@@ -531,10 +522,30 @@ public class TerasologyEngine implements GameEngine {
     }
 
     /**
+     * Cleans up an engine run driven by an external frame callback.
+     */
+    @Override
+    public synchronized void finish() {
+        if (!running) {
+            return;
+        }
+        try {
+            cleanup();
+        } catch (RuntimeException e) {
+            logger.error("Clean game shutdown after an uncaught exception failed", e);
+        } finally {
+            running = false;
+            shutdownRequested = false;
+            changeStatus(StandardGameStatus.UNSTARTED);
+        }
+    }
+
+    /**
      * Runs a single "tick" of the engine
      *
      * @return true if the loop requesting a tick should continue running
      */
+    @Override
     public boolean tick() {
         if (shutdownRequested) {
             return false;
@@ -588,7 +599,11 @@ public class TerasologyEngine implements GameEngine {
         return true;
     }
 
-    public void cleanup() {
+    public synchronized void cleanup() {
+        if (cleanupPerformed) {
+            return;
+        }
+        cleanupPerformed = true;
         logger.info("Shutting down Terasology...");
         changeStatus(StandardGameStatus.SHUTTING_DOWN);
 
