@@ -39,6 +39,13 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    packaging {
+        resources {
+            // Gestalt's component subtype index is contributed by both the engine and its entity-system dependency.
+            merges += "META-INF/subtypes/**"
+        }
+    }
 }
 
 dependencies {
