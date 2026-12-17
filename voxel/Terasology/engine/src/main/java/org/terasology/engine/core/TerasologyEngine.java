@@ -85,6 +85,7 @@ import java.util.Collection;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
@@ -166,9 +167,20 @@ public class TerasologyEngine implements FrameDrivenGameEngine {
      * @param subsystems other typical subsystems, e.g., graphics, audio and input subsystems.
      */
     public TerasologyEngine(TimeSubsystem timeSubsystem, Collection<EngineSubsystem> subsystems) {
-        // configure native paths
+        this(timeSubsystem, subsystems, TerasologyEngine::initializeNativeRuntime);
+    }
+
+    /**
+     * Creates the engine with a platform-selected native bootstrap.
+     *
+     * @param timeSubsystem the timer subsystem
+     * @param subsystems other typical subsystems, e.g., graphics, audio and input subsystems
+     * @param nativeBootstrap initializes native libraries required by the selected engine/subsystem set
+     */
+    public TerasologyEngine(TimeSubsystem timeSubsystem, Collection<EngineSubsystem> subsystems, Runnable nativeBootstrap) {
+        // configure native paths before loading native libraries
         PathManager.getInstance();
-        Bullet.init(true, false);
+        Objects.requireNonNull(nativeBootstrap, "nativeBootstrap").run();
 
         this.rootContextRegistry = new ServiceRegistry();
         rootContextRegistry.with(GameEngine.class).lifetime(Lifetime.Singleton).use(() -> this);
@@ -218,6 +230,10 @@ public class TerasologyEngine implements FrameDrivenGameEngine {
         addToClassesOnClasspathsToAddToEngine(ResourceUrn.class);
         // register gestalt entity-system classes with engine module
         addToClassesOnClasspathsToAddToEngine(org.terasology.gestalt.entitysystem.prefab.GeneratedFromRecipeComponent.class);
+    }
+
+    static void initializeNativeRuntime() {
+        Bullet.init(true, false);
     }
 
     /**
