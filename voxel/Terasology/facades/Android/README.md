@@ -34,4 +34,4 @@ adb logcat -s TerasologyAndroid
 
 Copy the EGL/GLES report or logcat output into the porting notes when testing the Galaxy A15.
 
-The temporary Android build baseline is minSdk 23, compileSdk 35, and targetSdk 34. Revisit it when engine and native-library requirements are known.
+The temporary Android build baseline is minSdk 26, compileSdk 35, and targetSdk 34. Engine dexing reported API 26 as the minimum supported by its current runtime dependencies; both Galaxy A15 variants exceed this baseline. Revisit it when engine and native-library requirements are known.

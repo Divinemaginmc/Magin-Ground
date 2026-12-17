@@ -18,7 +18,8 @@ android {
 
     defaultConfig {
         applicationId = "org.terasology.android"
-        minSdk = 23
+        // Engine runtime dependencies require framework APIs available from Android 8.0 / API 26.
+        minSdk = 26
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0-probe"
