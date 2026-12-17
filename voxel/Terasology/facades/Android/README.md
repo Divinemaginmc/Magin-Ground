@@ -6,21 +6,22 @@ This is a **separate Android application build** under the Terasology source tre
 
 The native Android Activity creates an EGL/GLES surface and reports the device's EGL vendor/version/extensions, GLES vendor/renderer/version/extensions, and maximum texture size. It tries an ES 3 context first and falls back to ES 2 for diagnostics. The probe re-runs when Android recreates its graphics context after pause/resume.
 
-The `GLSurfaceView` now has an optional `AndroidEngineFrameDriver` bridge. Its platform-neutral contract lives in `platform-api` and is compiled by both the engine and standalone Android facade. If the Android `Application` implements `AndroidEngineFrameDriver.Provider`, the view creates the driver on the GL thread, starts it with the EGL context current, calls `tick()` from `onDrawFrame`, forwards surface changes/context recreation, and requests/drains shutdown on Activity pause. Resume asks for a fresh driver; automatic world/session restoration is not implemented. The engine now includes `AndroidGameEngineFrameDriver`, which adapts `GameEngineFramePump` to this contract.
+The `GLSurfaceView` has an optional `AndroidEngineFrameDriver` bridge. Its platform-neutral contract lives in `platform-api`; the Android Gradle build now includes the Terasology checkout as a composite build and packages the engine project, which provides that contract. If the Android `Application` implements `AndroidEngineFrameDriver.Provider`, the view creates the driver on the GL thread, starts it with the EGL context current, calls `tick()` from `onDrawFrame`, forwards surface changes/context recreation, and requests/drains shutdown on Activity pause. Resume asks for a fresh driver; automatic world/session restoration is not implemented. The engine includes `AndroidGameEngineFrameDriver`, which adapts `GameEngineFramePump` to this contract.
 
-**This is not Terasology gameplay.** The current APK installs no frame-driver provider and still does not include or initialize the Terasology engine, world renderer, gameplay modules, save system, or touch controls. A successful APK build or graphics probe does not mean the game is playable. The host/engine adapter seam is present, but the Android application does not yet construct a `TerasologyEngine` or provide Android subsystems.
+**This is not Terasology gameplay.** The APK now compiles and packages the real engine project, but no frame-driver provider is installed and the Activity still does not construct a `TerasologyEngine`, provide Android subsystems, or execute engine code. It has no game renderer, gameplay modules, save system, or touch controls. A successful engine-linked APK build or graphics probe does not mean the game is playable.
 
-The engine's `PathManager` accepts explicit install and user-data roots, so an Android provider can target app-private directories. `TerasologyEngineBuilder` also accepts a platform-specific native bootstrap. The current probe calls neither API, and there is still no Android-compatible Bullet/JNLua native bundle or packaged game modules.
+The engine's `PathManager` accepts explicit install and user-data roots, so an Android provider can target app-private directories. `TerasologyEngineBuilder` also accepts a platform-specific native bootstrap. The current app calls neither API, and there is still no Android-compatible Bullet/JNLua native bundle or packaged gameplay modules.
 
-The current probe is pure Java and has no ARM native libraries, so it is not yet an `arm64-v8a` game build. ABI targeting will be applied when engine/native dependencies are integrated.
+The app has no Android ARM native libraries, so it is not yet an `arm64-v8a` game build. ABI targeting will be applied when compatible engine/native dependencies are integrated.
 
 ## Build and test
 
 Requirements: JDK 17 and Android SDK Platform 35 / Build Tools 35.0.0, with Android SDK licenses accepted.
 
-From this directory:
+From this directory (the composite engine build expects these intentionally empty project directories):
 
 ```sh
+mkdir -p ../../modules ../../metas ../../libs ../../facades
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 

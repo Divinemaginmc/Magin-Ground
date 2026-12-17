@@ -8,6 +8,13 @@ on:
     paths:
       - 'voxel/Terasology/facades/Android/**'
       - 'voxel/Terasology/platform-api/**'
+      - 'voxel/Terasology/engine/**'
+      - 'voxel/Terasology/subsystems/**'
+      - 'voxel/Terasology/build.gradle.kts'
+      - 'voxel/Terasology/settings.gradle.kts'
+      - 'voxel/Terasology/build-logic/**'
+      - 'voxel/Terasology/gradle/**'
+      - 'voxel/Terasology/config/gradle/**'
       - 'voxel/Terasology/docs/Android-Porting.md'
       - '.github/workflows/build-terasology-android-probe.yml'
 
@@ -31,11 +38,15 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
+      - name: Prepare empty project directories required by the included engine build
+        working-directory: voxel/Terasology
+        run: mkdir -p modules metas libs facades
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Run unit tests and build the standalone APK
+      - name: Run host unit tests and build the engine-linked diagnostic APK
         working-directory: voxel/Terasology/facades/Android
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
@@ -48,7 +59,7 @@ jobs:
           test -s "$apk"
           "$aapt" dump badging "$apk" | grep -F "package: name='org.terasology.android.debug'"
           "$aapt" dump badging "$apk" | grep -F "launchable-activity: name='org.terasology.android.MainActivity'"
-          echo "Built standalone Terasology diagnostic APK ($(du -h "$apk" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
+          echo "Built engine-linked Terasology Android host APK ($(du -h "$apk" | cut -f1)); the Activity remains a diagnostic shell and does not initialize the engine." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:

@@ -6,10 +6,6 @@ android {
     namespace = "org.terasology.android"
     compileSdk = 35
 
-    sourceSets {
-        getByName("main").java.srcDir("../../../platform-api/src/main/java")
-    }
-
     defaultConfig {
         applicationId = "org.terasology.android"
         minSdk = 23
@@ -35,5 +31,9 @@ android {
 }
 
 dependencies {
+    // Link and package the real engine project. MainActivity still does not initialize it or provide Android systems;
+    // that remains a later rendering/runtime milestone rather than an implied game-ready integration.
+    implementation("org.terasology.engine:engine:5.4.0-SNAPSHOT")
+
     testImplementation("junit:junit:4.13.2")
 }
