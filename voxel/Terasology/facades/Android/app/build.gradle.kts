@@ -2,6 +2,12 @@ plugins {
     id("com.android.application")
 }
 
+// The desktop engine graph brings both FindBugs' annotations jar and jsr305; each defines several of the same
+// javax.annotation types. Keep jsr305 and drop the duplicate legacy artifact for Android dexing.
+configurations.configureEach {
+    exclude(group = "com.google.code.findbugs", module = "annotations")
+}
+
 android {
     namespace = "org.terasology.android"
     compileSdk = 35
