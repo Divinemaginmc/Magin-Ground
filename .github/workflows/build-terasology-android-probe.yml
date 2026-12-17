@@ -23,13 +23,13 @@ permissions:
 
 jobs:
   android-probe:
-    name: Test and build standalone Android probe APK
+    name: Test and build engine-linked Android host APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -48,7 +48,32 @@ jobs:
 
       - name: Run host unit tests and build the engine-linked diagnostic APK
         working-directory: voxel/Terasology/facades/Android
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        shell: bash
+        run: |
+          set +e
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug > /tmp/terasology-android-gradle.log 2>&1
+          status=$?
+          cat /tmp/terasology-android-gradle.log
+          if [[ "$status" -ne 0 ]]; then
+            {
+              echo "## Android Gradle failure (exit $status)"
+              echo '```text'
+              tail -n 80 /tmp/terasology-android-gradle.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            awk '/What went wrong:/ {capture=1} capture {print; if (++lines >= 35) exit}' /tmp/terasology-android-gradle.log > /tmp/terasology-android-diagnostics.log
+            if [[ ! -s /tmp/terasology-android-diagnostics.log ]]; then
+              tail -n 35 /tmp/terasology-android-gradle.log > /tmp/terasology-android-diagnostics.log
+            fi
+            while IFS= read -r line; do
+              [[ -z "$line" ]] && continue
+              safe_line="${line//%/%25}"
+              safe_line="${safe_line//$'\r'/%0D}"
+              safe_line="${safe_line//::/%3A%3A}"
+              echo "::error title=Android Gradle diagnostic::$safe_line"
+            done < /tmp/terasology-android-diagnostics.log
+            exit "$status"
+          fi
 
       - name: Verify APK package and launch activity
         shell: bash
@@ -59,6 +84,9 @@ jobs:
           test -s "$apk"
           "$aapt" dump badging "$apk" | grep -F "package: name='org.terasology.android.debug'"
           "$aapt" dump badging "$apk" | grep -F "launchable-activity: name='org.terasology.android.MainActivity'"
+          unzip -p "$apk" 'classes*.dex' | strings > /tmp/terasology-android-dex-strings.txt
+          grep -Fq 'Lorg/terasology/engine/core/TerasologyEngine;' /tmp/terasology-android-dex-strings.txt
+          echo "Verified TerasologyEngine bytecode is packaged in the APK."
           echo "Built engine-linked Terasology Android host APK ($(du -h "$apk" | cut -f1)); the Activity remains a diagnostic shell and does not initialize the engine." >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
