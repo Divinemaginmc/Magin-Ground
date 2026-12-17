@@ -56,6 +56,8 @@ android {
             merges += "META-INF/LICENSE*"
             // Netty contributes this version inventory from several core modules and native classifiers.
             merges += "META-INF/io.netty.versions.properties"
+            // JVM JAR index metadata has no meaning in the Android DEX/APK class loader.
+            excludes += "META-INF/INDEX.LIST"
         }
     }
 }
