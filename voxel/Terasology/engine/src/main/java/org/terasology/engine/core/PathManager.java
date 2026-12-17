@@ -4,15 +4,10 @@
 package org.terasology.engine.core;
 
 import com.google.common.collect.ImmutableList;
-import com.sun.jna.platform.win32.KnownFolders;
-import com.sun.jna.platform.win32.Shell32Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.terasology.engine.context.Context;
-import org.terasology.engine.core.subsystem.DisplayDevice;
 import org.terasology.engine.utilities.OS;
 
-import javax.swing.JFileChooser;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -50,7 +45,6 @@ public final class PathManager {
 
     private static PathManager instance;
 
-    private static Context context;
     private Path installPath;
     private Path homePath;
     private Path savesPath;
@@ -202,42 +196,13 @@ public final class PathManager {
                 homePath = Paths.get(System.getProperty("user.home"), "Library", "Application Support", TERASOLOGY_FOLDER_NAME);
                 break;
             case WINDOWS:
-                String savedGamesPath = Shell32Util
-                    .getKnownFolderPath(KnownFolders.FOLDERID_SavedGames);
-                if (savedGamesPath == null) {
-                    savedGamesPath = Shell32Util
-                        .getKnownFolderPath(KnownFolders.FOLDERID_Documents);
-                }
-                Path rawPath;
-                if (savedGamesPath != null) {
-                    rawPath = Paths.get(savedGamesPath);
-                } else {
-                    rawPath = new JFileChooser().getFileSystemView().getDefaultDirectory()
-                        .toPath();
-                }
-                homePath = rawPath.resolve(TERASOLOGY_FOLDER_NAME);
+                // The PC facade resolves the shell's actual Saved Games/Documents folder. This fallback keeps the core
+                // path manager independent of JNA and Swing for non-desktop hosts and tests.
+                homePath = Paths.get(System.getProperty("user.home"), "Saved Games", TERASOLOGY_FOLDER_NAME);
                 break;
             default:
                 homePath = Paths.get(System.getProperty("user.home")).resolve(LINUX_HOME_SUBPATH);
                 break;
-        }
-        updateDirs();
-    }
-
-    /**
-     * Gives user the option to manually choose home path.
-     * @throws IOException Thrown when required directories cannot be accessed.
-     */
-    public void chooseHomePathManually() throws IOException {
-        DisplayDevice display = context.get(DisplayDevice.class);
-        boolean isHeadless = display.isHeadless();
-        if (!isHeadless) {
-            Path rawPath = new JFileChooser().getFileSystemView().getDefaultDirectory()
-                .toPath();
-            homePath = rawPath.resolve("Terasology");
-        } else {
-            // If the system is headless
-            homePath = Paths.get("").toAbsolutePath();
         }
         updateDirs();
     }

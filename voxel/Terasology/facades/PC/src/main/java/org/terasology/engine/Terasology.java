@@ -4,6 +4,8 @@ package org.terasology.engine;
 
 import com.sun.jna.Platform;
 import com.sun.jna.platform.unix.LibC;
+import com.sun.jna.platform.win32.KnownFolders;
+import com.sun.jna.platform.win32.Shell32Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.terasology.crashreporter.CrashReporter;
@@ -50,6 +52,8 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+
+import javax.swing.JFileChooser;
 
 /**
  * Class providing the main() method for launching Terasology as a PC app.
@@ -265,6 +269,17 @@ public final class Terasology implements Callable<Integer> {
         LoggingContext.initialize(path);
     }
 
+    private static Path defaultWindowsHomePath() {
+        String savedGamesPath = Shell32Util.getKnownFolderPath(KnownFolders.FOLDERID_SavedGames);
+        if (savedGamesPath == null) {
+            savedGamesPath = Shell32Util.getKnownFolderPath(KnownFolders.FOLDERID_Documents);
+        }
+        Path rootPath = savedGamesPath == null
+                ? new JFileChooser().getFileSystemView().getDefaultDirectory().toPath()
+                : Paths.get(savedGamesPath);
+        return rootPath.resolve("Terasology");
+    }
+
     private void handleLaunchArguments() throws IOException {
         if (outOfMemoryScore != null) {
             adjustOutOfMemoryScore(outOfMemoryScore);
@@ -276,8 +291,8 @@ public final class Terasology implements Callable<Integer> {
         if (homeDir != null) {
             logger.info("homeDir is {}", homeDir);
             PathManager.getInstance().useOverrideHomePath(homeDir);
-            // TODO: what is this?
-            //   PathManager.getInstance().chooseHomePathManually();
+        } else if (Platform.isWindows()) {
+            PathManager.getInstance().useOverrideHomePath(defaultWindowsHomePath());
         } else {
             PathManager.getInstance().useDefaultHomePath();
         }
