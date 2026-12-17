@@ -42,8 +42,12 @@ android {
 
     packaging {
         resources {
-            // Gestalt's component subtype index is contributed by both the engine and its entity-system dependency.
+            // Preserve and combine Gestalt's per-jar class indexes into the APK's single runtime classpath.
+            merges += "META-INF/gestalt-indexes-present"
             merges += "META-INF/subtypes/**"
+            merges += "META-INF/annotations/**"
+            // ServiceLoader needs all providers when jars contribute the same service descriptor.
+            merges += "META-INF/services/**"
             // Preserve duplicate dependency license notices when multiple jars contribute the same license file.
             merges += "META-INF/AL2.0"
             merges += "META-INF/LGPL2.1"
