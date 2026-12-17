@@ -6,7 +6,9 @@ This is a **separate Android application build** under the Terasology source tre
 
 The native Android Activity creates an EGL/GLES surface and reports the device's EGL vendor/version/extensions, GLES vendor/renderer/version/extensions, and maximum texture size. It tries an ES 3 context first and falls back to ES 2 for diagnostics. The probe re-runs when Android recreates its graphics context after pause/resume.
 
-**This is not Terasology gameplay.** The APK does not yet include or initialize the Terasology engine, world renderer, gameplay modules, save system, or touch controls. A successful APK build or graphics probe does not mean the game is playable.
+The `GLSurfaceView` now has an optional `AndroidEngineFrameDriver` bridge. Its platform-neutral contract lives in `platform-api` and is compiled by both the engine and standalone Android facade. If the Android `Application` implements `AndroidEngineFrameDriver.Provider`, the view creates the driver on the GL thread, starts it with the EGL context current, calls `tick()` from `onDrawFrame`, forwards surface changes/context recreation, and requests/drains shutdown on Activity pause. Resume asks for a fresh driver; automatic world/session restoration is not implemented. The engine now includes `AndroidGameEngineFrameDriver`, which adapts `GameEngineFramePump` to this contract.
+
+**This is not Terasology gameplay.** The current APK installs no frame-driver provider and still does not include or initialize the Terasology engine, world renderer, gameplay modules, save system, or touch controls. A successful APK build or graphics probe does not mean the game is playable. The host/engine adapter seam is present, but the Android application does not yet construct a `TerasologyEngine` or provide Android subsystems.
 
 The current probe is pure Java and has no ARM native libraries, so it is not yet an `arm64-v8a` game build. ABI targeting will be applied when engine/native dependencies are integrated.
 

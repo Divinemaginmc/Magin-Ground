@@ -8,6 +8,7 @@ on:
     paths:
       - 'voxel/Terasology/engine/**'
       - 'voxel/Terasology/engine-tests/**'
+      - 'voxel/Terasology/platform-api/**'
       - 'voxel/Terasology/facades/**'
       - 'voxel/Terasology/build.gradle.kts'
       - 'voxel/Terasology/settings.gradle.kts'

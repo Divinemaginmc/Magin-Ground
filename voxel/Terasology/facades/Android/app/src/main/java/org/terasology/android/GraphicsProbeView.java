@@ -7,6 +7,8 @@ import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.util.Log;
 
+import org.terasology.engine.core.AndroidEngineFrameDriver;
+
 import java.util.Locale;
 
 import javax.microedition.khronos.egl.EGL10;
@@ -23,20 +25,46 @@ final class GraphicsProbeView extends GLSurfaceView {
     private static final int EGL_OPENGL_ES2_BIT = 0x0004;
     private static final int EGL_OPENGL_ES3_BIT_KHR = 0x0040;
     private static final int EXTENSION_LOG_CHUNK_SIZE = 3000;
+    private static final long ENGINE_SHUTDOWN_TIMEOUT_MILLIS = 2_000;
 
     interface Listener {
         void onProbeResult(GraphicsCapabilities capabilities);
     }
 
+    private final AndroidEngineFrameLoop engineFrameLoop;
+
     GraphicsProbeView(Context context, Listener listener) {
+        this(context, listener, null);
+    }
+
+    GraphicsProbeView(Context context, Listener listener, AndroidEngineFrameDriver.Factory engineFrameDriverFactory) {
         super(context);
 
+        engineFrameLoop = new AndroidEngineFrameLoop(engineFrameDriverFactory);
         RuntimeConfigChooser configChooser = new RuntimeConfigChooser();
         setEGLConfigChooser(configChooser);
         setEGLContextFactory(new FallbackContextFactory(configChooser));
-        setRenderer(new ProbeRenderer(listener));
-        setRenderMode(RENDERMODE_WHEN_DIRTY);
+        setRenderer(new ProbeRenderer(listener, engineFrameLoop));
+        setRenderMode(engineFrameLoop.hasDriverFactory() ? RENDERMODE_CONTINUOUSLY : RENDERMODE_WHEN_DIRTY);
         setPreserveEGLContextOnPause(false);
+    }
+
+    @Override
+    public void onResume() {
+        engineFrameLoop.onHostResumed();
+        super.onResume();
+    }
+
+    /** Requests shutdown from the Activity thread and waits for the GL thread to finish one final frame. */
+    boolean requestEngineShutdownAndWait() {
+        java.util.concurrent.CountDownLatch stopped = new java.util.concurrent.CountDownLatch(1);
+        engineFrameLoop.requestShutdown(stopped::countDown);
+        try {
+            return stopped.await(ENGINE_SHUTDOWN_TIMEOUT_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private static final class RuntimeConfigChooser implements GLSurfaceView.EGLConfigChooser {
@@ -125,25 +153,30 @@ final class GraphicsProbeView extends GLSurfaceView {
 
     private static final class ProbeRenderer implements GLSurfaceView.Renderer {
         private final Listener listener;
+        private final AndroidEngineFrameLoop engineFrameLoop;
 
-        private ProbeRenderer(Listener listener) {
+        private ProbeRenderer(Listener listener, AndroidEngineFrameLoop engineFrameLoop) {
             this.listener = listener;
+            this.engineFrameLoop = engineFrameLoop;
         }
 
         @Override
         public void onSurfaceCreated(GL10 gl, EGLConfig config) {
             GLES20.glClearColor(0.035f, 0.055f, 0.075f, 1.0f);
+            engineFrameLoop.onSurfaceCreated();
             publishCapabilities();
         }
 
         @Override
         public void onSurfaceChanged(GL10 gl, int width, int height) {
             GLES20.glViewport(0, 0, width, height);
+            engineFrameLoop.onSurfaceChanged(width, height);
         }
 
         @Override
         public void onDrawFrame(GL10 gl) {
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
+            engineFrameLoop.onFrame();
         }
 
         private void publishCapabilities() {

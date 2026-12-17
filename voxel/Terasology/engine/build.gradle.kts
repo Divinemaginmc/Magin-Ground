@@ -32,6 +32,7 @@ configure<SourceSetContainer> {
     // Adjust output path (changed with the Gradle 6 upgrade, this puts it back)
     main {
         java.destinationDirectory.set(layout.buildDirectory.dir("classes"))
+        java.srcDir("../platform-api/src/main/java")
         proto.srcDir("src/main/protobuf")
     }
     test { java.destinationDirectory.set(layout.buildDirectory.dir("testClasses")) }

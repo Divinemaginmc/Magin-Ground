@@ -6,6 +6,10 @@ android {
     namespace = "org.terasology.android"
     compileSdk = 35
 
+    sourceSets {
+        getByName("main").java.srcDir("../../../platform-api/src/main/java")
+    }
+
     defaultConfig {
         applicationId = "org.terasology.android"
         minSdk = 23

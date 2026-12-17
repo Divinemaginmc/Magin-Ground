@@ -3,12 +3,14 @@
 package org.terasology.android;
 
 import android.app.Activity;
+import android.app.Application;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -18,6 +20,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.terasology.engine.core.AndroidEngineFrameDriver;
+
 /** Entry point for the isolated Android port probe; this does not start the Terasology game engine yet. */
 public final class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(10, 16, 23);
@@ -26,12 +30,14 @@ public final class MainActivity extends Activity {
     private static final int MUTED = Color.rgb(157, 173, 187);
     private static final int ACCENT = Color.rgb(116, 220, 176);
     private static final long PROBE_TIMEOUT_MILLIS = 15_000;
+    private static final String TAG = "TerasologyAndroid";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private TextView statusView;
     private TextView diagnosticsView;
     private GraphicsProbeView graphicsProbeView;
     private boolean probeCompleted;
+    private boolean engineFrameProviderInstalled;
 
     private final Runnable probeTimeout = () -> {
         if (!probeCompleted && statusView != null) {
@@ -66,6 +72,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         mainHandler.removeCallbacks(probeTimeout);
+        stopEngineFrameDriver();
         if (graphicsProbeView != null) {
             graphicsProbeView.onPause();
         }
@@ -76,6 +83,12 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         mainHandler.removeCallbacks(probeTimeout);
         super.onDestroy();
+    }
+
+    private void stopEngineFrameDriver() {
+        if (graphicsProbeView != null && !graphicsProbeView.requestEngineShutdownAndWait()) {
+            Log.w(TAG, "Timed out waiting for the GL thread to finish the engine run before pausing.");
+        }
     }
 
     private View createContentView() {
@@ -89,7 +102,7 @@ public final class MainActivity extends Activity {
         root.addView(title, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView subtitle = makeText("Standalone native build · graphics capability probe", 20, TEXT,
+        TextView subtitle = makeText("Standalone native build · GLES probe + render-thread host hook", 20, TEXT,
                 Typeface.create("sans-serif-medium", Typeface.NORMAL));
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -107,7 +120,9 @@ public final class MainActivity extends Activity {
 
         FrameLayout graphicsFrame = new FrameLayout(this);
         graphicsFrame.setBackground(roundedPanel());
-        graphicsProbeView = new GraphicsProbeView(this, this::onProbeResult);
+        AndroidEngineFrameDriver.Factory engineFrameDriverFactory = getEngineFrameDriverFactory();
+        engineFrameProviderInstalled = engineFrameDriverFactory != null;
+        graphicsProbeView = new GraphicsProbeView(this, this::onProbeResult, engineFrameDriverFactory);
         graphicsProbeView.setBackgroundColor(PANEL);
         FrameLayout.LayoutParams surfaceParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
@@ -118,14 +133,16 @@ public final class MainActivity extends Activity {
         root.addView(graphicsFrame, frameParams);
 
         TextView disclaimer = makeText(
-                "The engine, gameplay modules, and world renderer are not connected yet. "
-                        + "This separate build is intentionally kept out of the Magin Ground library until the game is playable.",
+                "The Android render-thread hook is ready for an engine provider, but this build currently ships none. "
+                        + "It remains a graphics probe without Terasology gameplay and stays separate from the Magin Ground library.",
                 13, MUTED, Typeface.DEFAULT);
         disclaimer.setPadding(dp(2), dp(12), dp(2), dp(12));
         root.addView(disclaimer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        diagnosticsView = makeText("Waiting for an EGL surface. Device details will appear here and in Android logcat.",
+        diagnosticsView = makeText(
+                "Waiting for an EGL surface. Device details will appear here and in Android logcat.\n\n"
+                        + "Engine frame provider: " + (engineFrameProviderInstalled ? "installed" : "not installed"),
                 12, TEXT, Typeface.create("monospace", Typeface.NORMAL));
         diagnosticsView.setTextIsSelectable(true);
         diagnosticsView.setPadding(dp(14), dp(14), dp(14), dp(14));
@@ -142,6 +159,14 @@ public final class MainActivity extends Activity {
         return root;
     }
 
+    private AndroidEngineFrameDriver.Factory getEngineFrameDriverFactory() {
+        Application application = getApplication();
+        if (application instanceof AndroidEngineFrameDriver.Provider) {
+            return ((AndroidEngineFrameDriver.Provider) application).getEngineFrameDriverFactory();
+        }
+        return null;
+    }
+
     private void onProbeResult(GraphicsCapabilities capabilities) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
@@ -150,7 +175,8 @@ public final class MainActivity extends Activity {
             probeCompleted = true;
             mainHandler.removeCallbacks(probeTimeout);
             statusView.setText(capabilities.getSummary());
-            diagnosticsView.setText(capabilities.toDiagnosticReport());
+            diagnosticsView.setText(capabilities.toDiagnosticReport() + "\n\nEngine frame provider: "
+                    + (engineFrameProviderInstalled ? "installed" : "not installed"));
         });
     }
 

@@ -7,6 +7,7 @@ on:
       - arena/060a53e8-magin-ground
     paths:
       - 'voxel/Terasology/facades/Android/**'
+      - 'voxel/Terasology/platform-api/**'
       - 'voxel/Terasology/docs/Android-Porting.md'
       - '.github/workflows/build-terasology-android-probe.yml'
 
