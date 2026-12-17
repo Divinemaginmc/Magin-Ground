@@ -2,19 +2,21 @@
 
 ## Status
 
-**A playable Android game is not built yet.** The Magin Ground Android library remains only a catalog and must not be presented as Terasology for Android. A separate native Android probe app now lives at `facades/Android`; its tests and diagnostic APK build pass, but it is not a Terasology game client and has not been run on the Galaxy A15.
+**A playable Android game is not built yet.** The Magin Ground Android library remains only a catalog and must not be presented as Terasology for Android. A separate native Android probe app now lives at `facades/Android`; its tests and diagnostic APK build pass, and a user-supplied screenshot shows the probe running on a phone. The probe is not a Terasology game client.
 
-The platform-neutral timer slice is verified: the PC and headless timer paths share a JVM monotonic clock instead of requiring GLFW for timekeeping. The engine compile and engine test suite passed in [CI run 49832794976](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/49832794976) on Java 17. The separate Android probe unit tests, APK packaging, and package/launch-activity checks passed in [CI run 50019701513](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/50019701513); it uploaded the `terasology-android-port-probe-apk` artifact. This verifies a diagnostic shell only, not device graphics or gameplay. Rendering, audio, input, storage integration, native dependencies, and gameplay modules remain outstanding.
+The platform-neutral timer slice is verified: the PC and headless timer paths share a JVM monotonic clock instead of requiring GLFW for timekeeping. The engine compile and engine test suite passed in [CI run 49832794976](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/49832794976) on Java 17. The separate Android probe unit tests, APK packaging, and package/launch-activity checks passed in [CI run 50021407470](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/50021407470); it uploaded the `terasology-android-port-probe-apk` artifact. The screenshot confirms EGL/GLES context creation on the phone, but not compatibility with Terasology's renderer or gameplay. Rendering, audio, input, storage integration, native dependencies, and gameplay modules remain outstanding.
 
 ## Initial target device
 
 The first physical-device target is the user's **Samsung Galaxy A15 (arm64)**. The 4G/5G variant and installed Android version have not been specified, so the port must query and log the device's actual EGL vendor/renderer, GLES version, extensions, and maximum texture size instead of assuming capabilities from the model name. The first APK target should be `arm64-v8a`; other ABIs are out of scope until the game runs on this device.
 
+The user-provided first-device screenshot reports **OpenGL ES 3.2**, GLES vendor **ARM**, and renderer **Mali-G52 MC2**. Treat this as the target-phone probe result; the exact phone variant/Android version and the full EGL report are still unknown. It establishes that this phone can create the probe's EGL/GLES context only; it does not establish that the Terasology desktop renderer is compatible.
+
 ## Separate Android probe build
 
-`facades/Android` is a standalone Android Gradle project, deliberately separate from both the PC facade and the Magin Ground library. It builds a native Activity with an EGL/GLES diagnostic surface, reports EGL and GLES vendor/version/extensions plus maximum texture size, and tries an ES 3 context before falling back to ES 2 for diagnostics. `./gradlew :app:testDebugUnitTest :app:assembleDebug` builds its APK from that directory. The dedicated `Build Terasology Android Port Probe` workflow builds and uploads this APK independently.
+`facades/Android` is a standalone Android Gradle project, deliberately separate from both the PC facade and the Magin Ground library. It builds a native Activity with an EGL/GLES diagnostic surface, reports EGL and GLES vendor/version/extensions plus maximum texture size, and tries an ES 3 context before falling back to ES 2 for diagnostics. The blank dark rectangle in the screenshot is the probe's clear-only GL surface; no game renderer is connected yet. `./gradlew :app:testDebugUnitTest :app:assembleDebug` builds its APK from that directory. The dedicated `Build Terasology Android Port Probe` workflow builds and uploads this APK independently.
 
-The probe does **not** link the engine or contain game assets/modules, so it is neither a playable client nor an `arm64-v8a` game APK; it does not change the library catalog. Its Android API levels are provisional (minSdk 23, compileSdk 35, targetSdk 34). CI build verification passed; physical-device capability capture is still pending.
+The probe does **not** link the engine or contain game assets/modules, so it is neither a playable client nor an `arm64-v8a` game APK; it does not change the library catalog. Its Android API levels are provisional (minSdk 23, compileSdk 35, targetSdk 34). CI build verification and a first on-phone GLES probe have passed; confirmation of the exact device/Android version and capture of the complete EGL report remain pending.
 
 ## Why this is a port, not an APK export
 
@@ -26,7 +28,7 @@ The Android host cannot simply reuse the PC `main()` or the existing frame loop:
 
 ## Native-port milestones
 
-1. **Select and verify a device baseline.** Start with 64-bit ARM Android and an explicitly detected GLES capability. The probe supplies the first runtime query, but it still needs to be installed and captured on the Galaxy A15. Reject unsupported devices with a useful message; do not silently fall back to a blank or headless screen.
+1. **Select and verify a device baseline.** Start with 64-bit ARM Android and an explicitly detected GLES capability. The first phone screenshot reports GLES 3.2 on an ARM Mali-G52 MC2; confirm the A15 variant/Android version and capture the complete EGL/GLES report. Reject unsupported devices with a useful message; do not silently fall back to a blank or headless screen.
 2. **Connect the engine to the Android host.** The probe Activity is only a native shell; add Android implementations for the engine window/context lifecycle, frame scheduling, input, storage paths, and audio while keeping the PC facade working.
 3. **Port the renderer to GLES.** Put graphics calls behind an engine-level API, implement the Android GLES backend, and convert or replace desktop-only shaders and unsupported GL features. The Android `Surface` lifecycle must own EGL creation, resize, pause/resume, and context loss.
 4. **Add mobile controls and UI scaling.** Map touch gestures and on-screen controls to the existing action system, preserve external gamepad input, and verify NUI scaling on phone-sized displays.
