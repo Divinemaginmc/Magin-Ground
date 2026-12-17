@@ -25,11 +25,13 @@ public class PathManagerTest {
 
     private PathManager pathManager;
     private Path originalHomePath;
+    private Path originalInstallPath;
 
     @BeforeEach
     public void setup(@TempDir Path tempHome) throws IOException {
         pathManager = PathManager.getInstance();
         originalHomePath = pathManager.getHomePath();
+        originalInstallPath = pathManager.getInstallPath();
         pathManager.useOverrideHomePath(tempHome);
     }
 
@@ -43,13 +45,13 @@ public class PathManagerTest {
      */
     @AfterEach
     public void tearDown() throws IOException {
-        if (originalHomePath != null && Files.isDirectory(originalHomePath)) {
-            pathManager.useOverrideHomePath(originalHomePath);
-        } else {
-            Path fallback = Files.createTempDirectory("terasology-pathmanager");
-            fallback.toFile().deleteOnExit();
-            pathManager.useOverrideHomePath(fallback);
-        }
+        Path fallback = Files.createTempDirectory("terasology-pathmanager");
+        fallback.toFile().deleteOnExit();
+        Path installRoot = originalInstallPath != null && Files.isDirectory(originalInstallPath)
+                ? originalInstallPath : fallback;
+        Path userDataRoot = originalHomePath != null && Files.isDirectory(originalHomePath)
+                ? originalHomePath : fallback;
+        pathManager.useOverridePaths(installRoot, userDataRoot);
     }
 
     @Test
@@ -67,6 +69,21 @@ public class PathManagerTest {
         assertTrue(Files.isDirectory(pathManager.getSavesPath()));
         assertTrue(Files.isDirectory(pathManager.getLogPath()));
         assertTrue(Files.isDirectory(pathManager.getScreenshotPath()));
+        assertTrue(Files.isDirectory(pathManager.getConfigsPath()));
+    }
+
+    @Test
+    public void overridePathsSetsSeparateInstallAndUserDataRoots(@TempDir Path tempRoot) throws IOException {
+        Path installRoot = tempRoot.resolve("install");
+        Path userDataRoot = tempRoot.resolve("private-data");
+
+        pathManager.useOverridePaths(installRoot, userDataRoot);
+
+        assertEquals(installRoot.toRealPath(), pathManager.getInstallPath());
+        assertEquals(userDataRoot.toRealPath(), pathManager.getHomePath());
+        assertEquals(installRoot.resolve("natives"), pathManager.getNativesPath());
+        assertEquals(installRoot.resolve("modules"), pathManager.getModulePaths().get(0));
+        assertTrue(Files.isDirectory(pathManager.getSavesPath()));
         assertTrue(Files.isDirectory(pathManager.getConfigsPath()));
     }
 

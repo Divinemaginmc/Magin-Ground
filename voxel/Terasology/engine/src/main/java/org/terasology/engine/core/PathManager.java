@@ -169,6 +169,27 @@ public final class PathManager {
     }
 
     /**
+     * Configures explicit installation and user-data roots before engine initialization.
+     *
+     * <p>Platform hosts such as Android can use this to keep modules/assets and mutable game data under application-owned
+     * directories instead of relying on desktop working-directory conventions.</p>
+     *
+     * @param installRoot directory containing installation resources, modules, and native libraries
+     * @param userDataRoot directory for saves, configs, logs, and other writable data
+     * @throws IOException if either directory cannot be created or accessed
+     */
+    public void useOverridePaths(Path installRoot, Path userDataRoot) throws IOException {
+        this.installPath = createDirectory(installRoot);
+        this.homePath = createDirectory(userDataRoot);
+        updateDirs();
+    }
+
+    private static Path createDirectory(Path path) throws IOException {
+        Files.createDirectories(path);
+        return path.toRealPath();
+    }
+
+    /**
      * Uses a platform-specific default home path for this execution.
      * @throws IOException Thrown when required directories cannot be accessed.
      */

@@ -10,6 +10,8 @@ The `GLSurfaceView` now has an optional `AndroidEngineFrameDriver` bridge. Its p
 
 **This is not Terasology gameplay.** The current APK installs no frame-driver provider and still does not include or initialize the Terasology engine, world renderer, gameplay modules, save system, or touch controls. A successful APK build or graphics probe does not mean the game is playable. The host/engine adapter seam is present, but the Android application does not yet construct a `TerasologyEngine` or provide Android subsystems.
 
+The engine's `PathManager` now accepts explicit install and user-data roots, so an Android provider can target app-private directories; the current probe does not call this API, and bundling/extracting game modules or natives is still outstanding.
+
 The current probe is pure Java and has no ARM native libraries, so it is not yet an `arm64-v8a` game build. ABI targeting will be applied when engine/native dependencies are integrated.
 
 ## Build and test
