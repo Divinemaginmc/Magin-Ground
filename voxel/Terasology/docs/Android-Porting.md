@@ -2,9 +2,9 @@
 
 ## Status
 
-**A playable Android game is not built yet.** The Magin Ground Android library remains only a catalog and must not be presented as Terasology for Android. A separate native Android probe app now lives at `facades/Android`; it is an early porting diagnostic, not a Terasology game client, and has not yet been verified on the Galaxy A15.
+**A playable Android game is not built yet.** The Magin Ground Android library remains only a catalog and must not be presented as Terasology for Android. A separate native Android probe app now lives at `facades/Android`; its tests and diagnostic APK build pass, but it is not a Terasology game client and has not been run on the Galaxy A15.
 
-The platform-neutral timer slice is verified: the PC and headless timer paths share a JVM monotonic clock instead of requiring GLFW for timekeeping. The engine compile and engine test suite passed in [CI run 49832794976](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/49832794976) on Java 17. The new standalone Android build and GLES capability probe are now being added; their APK/CI verification is pending. Rendering, audio, input, storage integration, native dependencies, and gameplay modules remain outstanding.
+The platform-neutral timer slice is verified: the PC and headless timer paths share a JVM monotonic clock instead of requiring GLFW for timekeeping. The engine compile and engine test suite passed in [CI run 49832794976](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/49832794976) on Java 17. The separate Android probe unit tests, APK packaging, and package/launch-activity checks passed in [CI run 50019701513](https://github.com/Divinemaginmc/Magin-Ground/actions/runs/50019701513); it uploaded the `terasology-android-port-probe-apk` artifact. This verifies a diagnostic shell only, not device graphics or gameplay. Rendering, audio, input, storage integration, native dependencies, and gameplay modules remain outstanding.
 
 ## Initial target device
 
@@ -14,7 +14,7 @@ The first physical-device target is the user's **Samsung Galaxy A15 (arm64)**. T
 
 `facades/Android` is a standalone Android Gradle project, deliberately separate from both the PC facade and the Magin Ground library. It builds a native Activity with an EGL/GLES diagnostic surface, reports EGL and GLES vendor/version/extensions plus maximum texture size, and tries an ES 3 context before falling back to ES 2 for diagnostics. `./gradlew :app:testDebugUnitTest :app:assembleDebug` builds its APK from that directory. The dedicated `Build Terasology Android Port Probe` workflow builds and uploads this APK independently.
 
-The probe does **not** link the engine or contain game assets/modules, so it is neither a playable client nor an `arm64-v8a` game APK; it does not change the library catalog. Its Android API levels are provisional (minSdk 23, compileSdk 35, targetSdk 34). CI build verification and physical-device capability capture are still pending.
+The probe does **not** link the engine or contain game assets/modules, so it is neither a playable client nor an `arm64-v8a` game APK; it does not change the library catalog. Its Android API levels are provisional (minSdk 23, compileSdk 35, targetSdk 34). CI build verification passed; physical-device capability capture is still pending.
 
 ## Why this is a port, not an APK export
 
