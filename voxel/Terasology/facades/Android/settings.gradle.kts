@@ -11,6 +11,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            name = "Terasology Artifactory"
+            url = uri("https://artifactory.terasology.io/artifactory/virtual-repo-live")
+        }
     }
 }
 
