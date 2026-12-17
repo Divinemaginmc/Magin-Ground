@@ -54,6 +54,8 @@ android {
             merges += "META-INF/DEPENDENCIES"
             merges += "META-INF/NOTICE*"
             merges += "META-INF/LICENSE*"
+            // Netty contributes this version inventory from several core modules and native classifiers.
+            merges += "META-INF/io.netty.versions.properties"
         }
     }
 }
