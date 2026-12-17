@@ -2,10 +2,14 @@ plugins {
     id("com.android.application")
 }
 
-// The desktop engine graph brings both FindBugs' annotations jar and jsr305; each defines several of the same
-// javax.annotation types. Keep jsr305 and drop the duplicate legacy artifact for Android dexing.
+// Match engine dependency resolution for the isolated Android consumer: the FindBugs annotations jar duplicates
+// jsr305's javax.annotation types, and upstream Reflections conflicts with Terasology's patched fork.
 configurations.configureEach {
     exclude(group = "com.google.code.findbugs", module = "annotations")
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("org.reflections:reflections"))
+            .using(module("org.terasology:reflections:0.9.12-MB"))
+    }
 }
 
 android {
