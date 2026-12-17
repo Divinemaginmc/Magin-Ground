@@ -48,9 +48,12 @@ android {
             merges += "META-INF/annotations/**"
             // ServiceLoader needs all providers when jars contribute the same service descriptor.
             merges += "META-INF/services/**"
-            // Preserve duplicate dependency license notices when multiple jars contribute the same license file.
+            // Preserve duplicate third-party license/notice metadata from the bundled dependencies.
             merges += "META-INF/AL2.0"
             merges += "META-INF/LGPL2.1"
+            merges += "META-INF/DEPENDENCIES"
+            merges += "META-INF/NOTICE*"
+            merges += "META-INF/LICENSE*"
         }
     }
 }
