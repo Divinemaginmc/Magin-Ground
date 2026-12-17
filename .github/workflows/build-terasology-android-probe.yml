@@ -1,0 +1,57 @@
+name: Build Terasology Android Port Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/060a53e8-magin-ground
+    paths:
+      - 'voxel/Terasology/facades/Android/**'
+      - 'voxel/Terasology/docs/Android-Porting.md'
+      - '.github/workflows/build-terasology-android-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-probe:
+    name: Test and build standalone Android probe APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run unit tests and build the standalone APK
+        working-directory: voxel/Terasology/facades/Android
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Verify APK package and launch activity
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk='voxel/Terasology/facades/Android/app/build/outputs/apk/debug/app-debug.apk'
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -s "$apk"
+          "$aapt" dump badging "$apk" | grep -F "package: name='org.terasology.android.debug'"
+          "$aapt" dump badging "$apk" | grep -F "launchable-activity: name='org.terasology.android.MainActivity'"
+          echo "Built standalone Terasology diagnostic APK ($(du -h "$apk" | cut -f1))." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terasology-android-port-probe-apk
+          path: voxel/Terasology/facades/Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

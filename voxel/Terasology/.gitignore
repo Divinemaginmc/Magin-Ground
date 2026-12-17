@@ -16,6 +16,7 @@
 extensions
 /facades/*
 !/facades/PC
+!/facades/Android
 !/facades/subprojects.gradle
 /modules/*
 !/modules/subprojects.gradle
