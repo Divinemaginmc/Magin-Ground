@@ -12,9 +12,11 @@ import org.junit.jupiter.api.condition.OS;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.ProtectionDomain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -51,6 +53,12 @@ public class PathManagerTest {
         Path userDataRoot = originalHomePath != null && Files.isDirectory(originalHomePath)
                 ? originalHomePath : fallback;
         pathManager.useOverridePaths(installRoot, userDataRoot);
+    }
+
+    @Test
+    public void codeSourceMayBeUnavailableOnDexClassLoaders() {
+        assertNull(PathManager.codeLocationFrom(null));
+        assertNull(PathManager.codeLocationFrom(new ProtectionDomain(null, null)));
     }
 
     @Test

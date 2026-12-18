@@ -17,6 +17,8 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,14 +69,13 @@ public final class PathManager {
     private static Path findInstallPath() {
         List<Path> installationSearchPaths = new ArrayList<>(2);
 
-        try {
-            // In a normal workspace or distribution, the jar with this code is somewhere near the natives directory.
-            URI urlToSource = PathManager.class.getProtectionDomain().getCodeSource().getLocation().toURI();
-            Path codeLocation = Paths.get(urlToSource);
+        // In a normal workspace or distribution, the jar with this code is somewhere near the natives directory.
+        // Android DEX class loaders may not expose a CodeSource, so this location is optional and must not prevent the
+        // app from starting; Android hosts install explicit paths before constructing the engine.
+        Path codeLocation = findCodeLocation();
+        if (codeLocation != null) {
             installationSearchPaths.add(codeLocation);
             LOGGER.atInfo().log("PathManager: Initial code location is " + codeLocation.toAbsolutePath());
-        } catch (URISyntaxException e) {
-            LOGGER.error("PathManager: Failed to convert code location to path.", e);
         }
 
         // But that's not always true. This jar may be loaded from somewhere else on the classpath.
@@ -100,6 +101,40 @@ public final class PathManager {
                 "Searched: {}/n", installationSearchPaths
         );
         return currentDirectory;
+    }
+
+    private static Path findCodeLocation() {
+        try {
+            return codeLocationFrom(PathManager.class.getProtectionDomain());
+        } catch (SecurityException e) {
+            LOGGER.warn("PathManager: Access to the class code source was denied; "
+                    + "falling back to the working directory.", e);
+            return null;
+        }
+    }
+
+    /**
+     * Returns the code-source path when a class loader provides one. Android DEX class loaders may not have a
+     * protection domain or code source, and some URL schemes cannot be represented as filesystem paths.
+     *
+     * @param protectionDomain the class protection domain, possibly absent
+     * @return the source path, or {@code null} if the class loader does not expose a filesystem location
+     */
+    static Path codeLocationFrom(ProtectionDomain protectionDomain) {
+        if (protectionDomain == null) {
+            return null;
+        }
+        try {
+            CodeSource codeSource = protectionDomain.getCodeSource();
+            if (codeSource == null || codeSource.getLocation() == null) {
+                return null;
+            }
+            return Paths.get(codeSource.getLocation().toURI());
+        } catch (URISyntaxException | RuntimeException e) {
+            LOGGER.warn("PathManager: Code source is not a filesystem path; "
+                    + "falling back to the working directory.", e);
+            return null;
+        }
     }
 
     /**
